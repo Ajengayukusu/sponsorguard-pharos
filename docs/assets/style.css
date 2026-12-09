@@ -1,0 +1,212 @@
+/* SponsorGuard — Pharos blue signal room.
+   Palette: deep ocean blue primary, Pharos-style bright blue, cyan accents,
+   pale blue-tinted chart paper. Signal amber/red only on the dial redline
+   and warning states. Layout: banner + instrument dials + ledger table.
+   No card grid, no stat row. */
+
+:root {
+  --paper: #eaf1fd;
+  --paper-grid: #cfdef8;
+  --surface: #f7faff;
+  --ink: #0a2540;
+  --ocean: #06337a;
+  --blue: #0b5fff;
+  --cyan: #2fb9f0;
+  --line: #b9cff5;
+  --dim: #51749e;
+  --amber: #e8a33d;
+  --redline: #d64541;
+  --ok: #1d9e75;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 35px, var(--paper-grid) 35px, var(--paper-grid) 36px),
+    repeating-linear-gradient(90deg, transparent, transparent 35px, var(--paper-grid) 35px, var(--paper-grid) 36px),
+    var(--paper);
+  color: var(--ink);
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.mono { font-family: "DM Mono", ui-monospace, monospace; }
+.dim { color: var(--dim); }
+a { color: var(--blue); }
+
+.banner {
+  display: block;
+  width: 100%;
+  height: clamp(120px, 24vw, 300px);
+  object-fit: cover;
+  object-position: center 38%;
+  border-bottom: 3px solid var(--ocean);
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 20px clamp(16px, 4vw, 48px) 8px;
+}
+
+.wordmark h1 {
+  margin: 0;
+  font-size: clamp(30px, 4.5vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ocean);
+}
+.track { font-weight: 700; color: var(--blue); font-size: 14px; }
+
+.chainline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  padding-bottom: 6px;
+}
+.chainline button {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--blue);
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.chainline button:hover { background: var(--ocean); }
+
+.dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block; flex: none;
+  background: var(--dim);
+}
+.dot-ok { background: var(--ok); }
+.dot-wait { background: var(--cyan); }
+.dot-amber { background: var(--amber); }
+.dot-err { background: var(--redline); }
+
+main {
+  padding: 8px clamp(16px, 4vw, 48px) 32px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ocean);
+  margin: 28px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--blue);
+}
+h2 .dim { font-size: 13px; font-weight: 500; }
+
+/* Quota dials — the signature instrument */
+.dials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.dial {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--blue);
+  border-radius: 8px;
+  padding: 14px 16px 12px;
+  text-align: center;
+}
+.dial svg { width: 100%; max-width: 260px; height: auto; }
+.dial figcaption { display: grid; gap: 2px; justify-items: center; }
+.dial .who { font-weight: 800; color: var(--ocean); }
+.dial .val { font-size: 22px; font-weight: 500; }
+.dial .of { font-size: 13px; }
+.dial .addr { font-size: 12px; text-decoration: none; }
+.dial .addr:hover { text-decoration: underline; }
+
+/* Two-column ledger panels */
+.rail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.ledger-list { margin: 0; }
+.ledger-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.ledger-list dt { font-weight: 700; }
+.ledger-list dd { margin: 0; text-align: right; }
+.status-line {
+  display: flex; gap: 10px; align-items: start;
+  margin: 0 0 8px; font-weight: 700;
+}
+.status-line .dot { margin-top: 6px; }
+
+/* Evidence ledger */
+.table-wrap { overflow-x: auto; }
+table.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+.ledger th, .ledger td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.ledger th {
+  background: var(--ocean);
+  color: #fff;
+  font-weight: 800;
+}
+.ledger td.result { font-weight: 700; }
+.chainline .mono { white-space: nowrap; }
+.ledger td.tx a { font-family: "DM Mono", monospace; font-size: 13.5px; text-decoration: none; }
+.ledger td.tx a:hover { text-decoration: underline; }
+.pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--ok);
+}
+.pill.no { background: var(--redline); }
+.pill.mid { background: var(--blue); }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 48px) 26px;
+  border-top: 2px solid var(--blue);
+  font-size: 13.5px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .dials { grid-template-columns: 1fr; }
+  .rail-grid { grid-template-columns: 1fr; }
+  .dial svg { max-width: 320px; }
+  table.ledger { font-size: 13.5px; }
+  .ledger th, .ledger td { padding: 7px 8px; }
+  .ledger td.tx a { font-size: 12px; word-break: break-all; }
+}

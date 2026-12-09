@@ -5,8 +5,9 @@ Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 (Pharos Atlantic Testnet, chain ID 688689).
 
 > *The harbour signal room for sponsored gas.*
-> SponsorGuard is drawn like a nautical chart: a light chart-paper surface,
-> harbour-teal ink, and signal-amber reserved for the moment a quota runs
+> SponsorGuard is drawn like a nautical chart in the Pharos palette: a
+> pale blue chart-paper surface, deep ocean-blue ink, bright Pharos blue
+> and cyan accents, and signal-amber reserved for the moment a quota runs
 > low. Its signature instrument is the **quota dial** — every budget in the
 > system is a gauge with a needle, a safe arc, and a redline, because that
 > is exactly what a sponsorship budget is. The decision ledger below is the
@@ -114,6 +115,14 @@ test/contracts/
   SponsorGuard.t.sol  23 Foundry tests (no external libraries needed)
 scripts/
   deploy_dry_run.mjs  Read-only Atlantic deployment dry run (never broadcasts)
+  deploy_runbook.mjs  Full post-funding deployment runbook (dry-run default,
+                      funding-gated, exact calldata plan)
+  RUNBOOK.md          Deployment, verification, and exit/refund procedure
+docs/
+  index.html          Live status dashboard (GitHub Pages: enable Pages on
+  assets/             the /docs folder) — reads Atlantic directly from the
+                      browser: ChallengeSponsor budgets as quota dials,
+                      SponsorRegistry state, and the evidence ledger below
 foundry.toml          Solidity 0.8.24, EVM paris, optimizer 200 runs
 ```
 
@@ -228,18 +237,23 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
 - Track 1 funding: a live SponsorGuard must lock a registry balance
   above the protocol water level — roughly 400 PROS at the 20 gwei cap
   this contract will run at (roughly 200 PROS at 10 gwei). Funding is
-  granted by the organizer after code review of this public repository;
-  a request in the guide's exact format ("Track 1 funding:
-  Ajeng Ayu Kusuma Wardani (solo)", requesting 400 PROS) has been
-  prepared for the official channel, ahead of the 16 Dec email deadline,
-  with funding decisions due 17 Dec. Until it lands, SponsorGuard is
-  fully tested locally (above) and the on-chain boundary requirement is
-  met against ChallengeSponsor.
+  granted by the organizer after code review of this public repository.
+  The request, in the guide's exact format and requesting 400 PROS, was
+  sent to the organizer on 9 Dec 2026, ahead of the 16 Dec email
+  deadline; funding decisions are due 17 Dec. Until it lands,
+  SponsorGuard is fully tested locally (above) and the on-chain
+  boundary requirement is met against ChallengeSponsor.
 - Deployment of SponsorGuard itself, source verification on Pharosscan,
   and a live boundary re-run against SponsorGuard follow the funding.
-- The relay backend and the pool-health dashboard (quota dials, decision
-  ledger) are the next build phase; the policy contract in this
-  repository is the Track 1 deliverable and does not depend on them.
+  The deployment runbook is prepared and dry-run verified
+  (`scripts/deploy_runbook.mjs`, `scripts/RUNBOOK.md`); it is
+  funding-gated and broadcasts nothing before the decision.
+- The live status dashboard is built (`docs/`): quota dials for the
+  ChallengeSponsor budgets, registry state, the SponsorGuard policy
+  panel (honestly marked not deployed until funding lands), and the
+  evidence ledger. The relay backend remains a later phase; the policy
+  contract in this repository is the Track 1 deliverable and does not
+  depend on it.
 
 ## Security notes
 

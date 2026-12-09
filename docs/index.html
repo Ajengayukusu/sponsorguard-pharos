@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SponsorGuard — Pharos Atlantic</title>
+<meta name="description" content="SponsorGuard live status: ChallengeSponsor budgets, SponsorRegistry state, and on-chain proof for the Build Gasless on Pharos challenge.">
+<meta property="og:title" content="SponsorGuard — Pharos Atlantic">
+<meta property="og:image" content="assets/cover.png">
+<link rel="icon" href="assets/cover.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<img class="banner" src="assets/cover.png" alt="SponsorGuard quota dial and lighthouse, Pharos blue chart illustration" width="2736" height="912">
+
+<header class="masthead">
+  <div class="wordmark">
+    <h1>SponsorGuard</h1>
+    <span class="track">Track 1 · Policy sponsor · Pharos Atlantic</span>
+  </div>
+  <div class="chainline">
+    <span id="conn" class="dot dot-wait" title="Connection state"></span>
+    <span class="mono" id="chain">Chain 688689</span>
+    <span class="mono dim" id="block">Block —</span>
+    <span class="mono dim" id="gasprice">Gas —</span>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <section aria-label="ChallengeSponsor budgets">
+    <h2>ChallengeSponsor budgets <span class="dim mono" id="budget-note">live read</span></h2>
+    <div class="dials">
+      <figure class="dial" id="dial-a">
+        <svg viewBox="0 0 200 128" role="img" aria-label="Wallet A budget dial"></svg>
+        <figcaption>
+          <span class="who">Wallet A</span>
+          <span class="val mono" data-val>—</span>
+          <span class="of mono dim">of 0.02 PROS granted</span>
+          <a class="addr mono dim" data-addr target="_blank" rel="noopener"></a>
+        </figcaption>
+      </figure>
+      <figure class="dial" id="dial-b">
+        <svg viewBox="0 0 200 128" role="img" aria-label="Wallet B budget dial"></svg>
+        <figcaption>
+          <span class="who">Wallet B · control</span>
+          <span class="val mono" data-val>—</span>
+          <span class="of mono dim">of 0.01 PROS granted</span>
+          <a class="addr mono dim" data-addr target="_blank" rel="noopener"></a>
+        </figcaption>
+      </figure>
+      <figure class="dial" id="dial-c">
+        <svg viewBox="0 0 200 128" role="img" aria-label="Wallet C budget dial"></svg>
+        <figcaption>
+          <span class="who">Wallet C · rejection checks</span>
+          <span class="val mono" data-val>—</span>
+          <span class="of mono dim">no grant</span>
+          <a class="addr mono dim" data-addr target="_blank" rel="noopener"></a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="rail-grid">
+    <section aria-label="SponsorRegistry">
+      <h2>SponsorRegistry</h2>
+      <dl class="ledger-list">
+        <div><dt>Locked for ChallengeSponsor</dt><dd class="mono" id="reg-locked">—</dd></div>
+        <div><dt>ChallengeSponsor gas cap</dt><dd class="mono" id="reg-cap">—</dd></div>
+        <div><dt>ChallengeSponsor status</dt><dd class="mono" id="cs-status">—</dd></div>
+        <div><dt>Per-tx gas limit</dt><dd class="mono" id="cs-gaslimit">—</dd></div>
+        <div><dt>Exit delay</dt><dd class="mono" id="reg-delay">—</dd></div>
+        <div><dt>Registry</dt><dd><a class="mono dim" id="reg-addr" target="_blank" rel="noopener"></a></dd></div>
+      </dl>
+    </section>
+
+    <section aria-label="SponsorGuard">
+      <h2>SponsorGuard</h2>
+      <p class="status-line"><span class="dot dot-amber"></span><span id="sg-status">Not deployed. Track 1 funding decision pending — organizer decisions 17 Dec 2026.</span></p>
+      <dl class="ledger-list">
+        <div><dt>Funding requested</dt><dd class="mono">400 PROS</dd></div>
+        <div><dt>Gas cap (as coded)</dt><dd class="mono">300,000 / tx</dd></div>
+        <div><dt>Fee cap (as coded)</dt><dd class="mono">20 gwei</dd></div>
+        <div><dt>Max cost per call</dt><dd class="mono">0.006 PROS</dd></div>
+        <div><dt>Global budget buckets</dt><dd class="mono">16</dd></div>
+        <div><dt>Contract tests</dt><dd class="mono">23 passed</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section aria-label="Evidence">
+    <h2>Evidence <span class="dim">Atlantic, 9 Dec 2026</span></h2>
+    <div class="table-wrap">
+    <table class="ledger">
+      <thead><tr><th>Check</th><th>Result</th><th>Transaction</th></tr></thead>
+      <tbody id="evidence"></tbody>
+    </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="mono dim">RPC https://atlantic.dplabs-internal.com · reads refresh every 60 s</span>
+  <a href="https://github.com/Ajengayukusu/sponsorguard-pharos" target="_blank" rel="noopener">Source</a>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
