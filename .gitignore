@@ -1,0 +1,16 @@
+# Secrets — never commit keys or local environment files.
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+
+# Foundry build output
+/out
+/cache
+
+# Node
+node_modules/
+
+# Local reports and evidence drafts
+reports/

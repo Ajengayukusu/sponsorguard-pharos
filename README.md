@@ -1,0 +1,227 @@
+# SponsorGuard
+
+**A layered policy sponsor for Pharos Atlantic sponsored transactions.**
+Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
+(Pharos Atlantic Testnet, chain ID 688689).
+
+> *The harbour signal room for sponsored gas.*
+> SponsorGuard is drawn like a nautical chart: a light chart-paper surface,
+> harbour-teal ink, and signal-amber reserved for the moment a quota runs
+> low. Its signature instrument is the **quota dial** — every budget in the
+> system is a gauge with a needle, a safe arc, and a redline, because that
+> is exactly what a sponsorship budget is. The decision ledger below is the
+> chart table: one line per decision, in the open, auditable by anyone.
+
+---
+
+## The problem
+
+On Atlantic, any application can ask a sponsor contract to pay its users'
+gas through native sponsored transactions (type `0x53`). The sponsor's
+`willPay` policy is the only thing standing between the sponsorship pool
+and everyone who would drain it:
+
+- An **inflated `gasLimit`** burns budget, because approval reserves
+  `gasLimit * maxFeePerGas` up front — even for a trivial call.
+- A **reverting call still spends quota**: approval is committed before
+  the target runs, so a broken or malicious target can burn the pool one
+  approved revert at a time.
+- A **single hot function** can drain a user's whole budget, and a
+  **single heavy user** can drain the pool for everyone else.
+- A sponsor that writes shared state on every approval **serialises the
+  chain's parallel execution** behind one storage slot.
+
+The challenge's own reference sponsors each solve part of this. None of
+them layers all of the defences at once. SponsorGuard does.
+
+## What SponsorGuard adds
+
+`contracts/SponsorGuard.sol` implements the Atlantic `ISponsor` interface
+(`willPay`, selector `0x1e0cf379`) with seven independent layers. Every
+layer can decline on its own, every decline has a named reason, and the
+read-only `checkPayment` preview returns that reason before anything is
+signed:
+
+| # | Layer | Rule | Decline reason |
+|---|-------|------|----------------|
+| 1 | Call isolation | Exactly one call, zero value, target allowlisted, selector allowlisted for that target | `TargetNotAllowed`, `SelectorNotAllowed`, `NonZeroValue`, `NotSingleCall` |
+| 2 | Cost caps | `gasLimit` ≤ cap and `maxFeePerGas` ≤ fee cap | `GasLimitTooHigh`, `FeeCapTooHigh` |
+| 3 | Per-user budget | Upfront reservation must fit the sender's own budget | `UserBudgetInsufficient` |
+| 4 | Per-selector budget | The same reservation must also fit the (sender, selector) budget | `SelectorBudgetInsufficient` |
+| 5 | Epoch quotas | Per-user and per-selector transaction counts per epoch | `UserTxQuotaExceeded`, `SelectorTxQuotaExceeded` |
+| 6 | Bucketed global budget | Per-epoch spend ceiling per sender bucket (aggregate ceiling = bucket budget × bucket count) | `GlobalBudgetExceeded` |
+| 7 | Circuit breaker | Operator can pause instantly; only the owner can resume | `Paused` |
+
+Plus the baseline rules every Atlantic policy must keep: the sender check
+(`ctx.sender == msg.sender`, so nobody can debit anyone else and
+`payerData` cannot redirect a budget), a deterministic decision (no block
+time, number, or external calls), declines by returning `false`, and
+writes that touch only slots keyed by the sender, the (sender, selector)
+pair, the (epoch, sender) pair, or the sender's own budget bucket — never
+one global counter.
+
+**Epochs without clocks.** Quotas need periods, but `willPay` must stay
+deterministic, so SponsorGuard never reads the clock. All per-epoch
+counters are keyed by an `epoch` value that only the owner advances;
+advancing it resets every quota and the bucketed budget in O(1), with no
+iteration over accounts.
+
+**Grant safety.** Initial grants are one-time: re-running a grant batch
+never restores spent budget. Top-ups are keyed by batch id and apply
+exactly once, so a retried funding script cannot double-credit. Revoking
+a user zeroes its budget and blocks initial re-grants; only an explicit
+top-up can restore it.
+
+**Vault operation.** SponsorGuard locks its funds in the Atlantic
+SponsorRegistry (`lockFor`), sets its gas-price cap before locking, and
+supports the full exit flow (`withdraw` → delay → `claim`) through owner
+wrappers, with a `vaultStatus` view for monitoring.
+
+`contracts/GuardedCheckIn.sol` is the thin demo application: a check-in
+contract whose calls are the transactions being sponsored, including a
+zero-argument revert probe that demonstrates the approved-then-reverted
+boundary.
+
+## Architecture
+
+```text
+ user wallet ──signs 0x53──▶ Atlantic node ──willPay(ctx)──▶ SponsorGuard
+                                                              │ layers 1-7
+                                                              ▼
+                                        SponsorRegistry ◀── lockFor / caps / exit
+                                                              │
+                                        target call ──▶ GuardedCheckIn (demo app)
+```
+
+- The node builds the 8-field `PaymentContext` from the signed
+  transaction and calls `willPay` as the recovered sender.
+- SponsorGuard evaluates the layers in order and, on approval, deducts
+  the upfront reservation (`gasLimit * maxFeePerGas`) from the user's
+  budget and the selector budget, increments the epoch counters, charges
+  the sender's global-budget bucket, and emits `SponsorshipApproved`.
+- The registry settles the real fee (`gasUsed * effectiveGasPrice`)
+  against the locked balance afterwards. Unused reservation headroom is
+  a policy cost, not a protocol refund — which is why layer 2 exists.
+
+## Repository layout
+
+```text
+contracts/
+  ISponsor.sol        Atlantic sponsorship + registry interfaces (protocol ABI)
+  SponsorGuard.sol    The Track 1 policy sponsor
+  GuardedCheckIn.sol  Demo target application
+test/contracts/
+  SponsorGuard.t.sol  23 Foundry tests (no external libraries needed)
+scripts/
+  deploy_dry_run.mjs  Read-only Atlantic deployment dry run (never broadcasts)
+foundry.toml          Solidity 0.8.24, EVM paris, optimizer 200 runs
+```
+
+## Run the tests
+
+Requires Foundry (forge 1.9.x used for the results below).
+
+```bash
+forge test
+```
+
+Verified result on this code (9 Dec 2026):
+
+```text
+Ran 23 tests for test/contracts/SponsorGuard.t.sol:SponsorGuardTest
+Suite result: ok. 23 passed; 0 failed; 0 skipped
+```
+
+The suite covers, among others: the clean control approval and its exact
+reservation; spoofed-sender and `payerData` redirection declines; every
+call-isolation reason; gas-cap and fee-cap boundaries (at the cap
+approves, one unit over declines); the per-user budget boundary (16
+approvals at the test sizing, the 17th declines); the per-selector budget
+boundary proven distinct from the user budget; per-user and per-selector
+epoch quota boundaries and the epoch reset; the global bucket budget
+boundary across two users sharing one bucket; grant non-restoration,
+idempotent top-ups, and revoke semantics; the operator circuit breaker
+(operator trips, only owner resumes); and the full vault fund → cap →
+exit → claim cycle against a mock registry.
+
+## Deployment dry run (read-only)
+
+```bash
+forge build
+OPERATOR_ADDRESS=0xYourOperator node scripts/deploy_dry_run.mjs
+```
+
+The script checks the chain ID, confirms the registry is live, and
+estimates deployment gas from the compiled bytecode. It never signs and
+never broadcasts. Measured on Atlantic, block 34,261,829: deployment
+estimate **3,070,223 gas** (≈ 0.0307 PROS at the observed 10 gwei).
+
+Real deployment, once Track 1 funding is approved, follows the standard
+order — deploy (it starts paused), allowlist targets and selectors,
+grant budgets, set the registry gas-price cap, lock funds, unpause last:
+
+```bash
+forge create contracts/SponsorGuard.sol:SponsorGuard \
+  --rpc-url "$PHAROS_RPC_URL" --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast \
+  --constructor-args 0x6971878d08a820dCd2ac83a879752788aDE4F6C5 \
+    "$OPERATOR_ADDRESS" 300000 20000000000 16
+```
+
+## Status — what is proven, what is pending
+
+**Proven on-chain (Atlantic, 9 Dec 2026), by this team:**
+
+- Step 1 warmup against FaucetSponsor, with exact fee attribution:
+  sponsored tx `0x9c1e75cb2a2ba91aa2e5b962d927b727d14833950813c07811a3848a4eedbfd8`
+  (sender balance delta exactly 0 wei; sponsor locked balance fell by
+  exactly the 60,527 gas × 1 gwei fee). Faucet funding tx
+  `0xbf4d062df093e83e60b3b12324049055a55ec3f6e19caf998b57cdef5c468c08`.
+- Step 2 exercises against ChallengeSponsor
+  (`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`), both katas fully passed
+  with receipts re-read from the RPC:
+  - Identity & call isolation: C's spoof declined, C paid its own fee —
+    `0xb6aefff3f2158bfd2048a836c3a538a6206020f0dbd2007c1c945a764e621477`;
+    A's value tamper declined —
+    `0x43520eaec1bed747b64312e8145948e75fc705e0ad59d88325a076ec3a8988d0`;
+    B's clean control approved, sender delta 0 —
+    `0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea`.
+  - Revert & ledger forensics: A's approved-then-reverted call kept its
+    reservation (budget fell by exactly 0.0015 PROS) —
+    `0x261a48a1639c6bb841b01fb37f4b7d6259178219c0946057642131a17a88f920`;
+    A's direct self-paid `willPay` left its budget untouched —
+    `0x736e9bc6cbb48f7ef32f07168a4c70edcb0a7faa0027c7625009def78797ef17`.
+  - Budgets after the exercises: A 0.0185 PROS, B 0.00946523 PROS, C 0.
+- The type 0x53 envelope encoding used above was independently derived
+  and cryptographically verified by this team before the starter kit was
+  available, and the kit's own encoder agrees with it.
+
+**Pending:**
+
+- Track 1 funding: a live SponsorGuard must lock a registry balance
+  above the protocol water level — roughly 200 PROS at a 10 gwei cap,
+  roughly 400 PROS at a 20 gwei cap. That funding is granted by the
+  organizer after code review of this public repository; a request has
+  been prepared and is being submitted through the official channel.
+  Until it lands, SponsorGuard is fully tested locally (above) and the
+  on-chain boundary requirement is met against ChallengeSponsor.
+- Deployment of SponsorGuard itself, source verification on Pharosscan,
+  and a live boundary re-run against SponsorGuard follow the funding.
+- The relay backend and the pool-health dashboard (quota dials, decision
+  ledger) are the next build phase; the policy contract in this
+  repository is the Track 1 deliverable and does not depend on them.
+
+## Security notes
+
+- No private keys are in this repository, and none are needed to build or
+  test it. Deployment keys belong in a local shell environment only.
+- `willPay` grants no power based on `msg.sender` beyond debiting the
+  sender's own budgets; every administrative function is owner- or
+  operator-gated.
+- Testnet only. Do not point this code at production payers or other
+  participants' accounts.
+
+## License
+
+MIT for SponsorGuard and GuardedCheckIn (see file headers). The Atlantic
+protocol interface in `contracts/ISponsor.sol` is restated so the project
+builds standalone.
