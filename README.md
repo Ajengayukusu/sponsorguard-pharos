@@ -195,15 +195,46 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
   and cryptographically verified by this team before the starter kit was
   available, and the kit's own encoder agrees with it.
 
+**Submission package, mapped to the Step 2 guide**
+([guide](https://gist.github.com/code-tsao/92d422995552b995c03150009f3c9249)):
+
+- **Boundary 1 (on-chain, reverted receipt):** A's approved-then-reverted
+  call against ChallengeSponsor — the reservation was kept and A's budget
+  fell by exactly 0.0015 PROS. Tx
+  `0x261a48a1639c6bb841b01fb37f4b7d6259178219c0946057642131a17a88f920`.
+  A second on-chain decline boundary sits beside it: C's spoofed call,
+  declined with no reservation, C paying its own fee. Tx
+  `0xb6aefff3f2158bfd2048a836c3a538a6206020f0dbd2007c1c945a764e621477`.
+- **Boundary 2 (reproducible decision):** SponsorGuard's per-selector
+  budget boundary, proven in the test suite
+  (`test_selector_budget_boundary_is_distinct_from_user_budget`): two
+  approvals at the selector budget, the third declined with reason
+  `SelectorBudgetInsufficient` while the user budget still has room —
+  reproducible locally with `forge test`, and previewable on-chain
+  through `checkPayment` once deployed.
+- **Control (successful, from B):** tx
+  `0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea`,
+  status 1, sender balance delta exactly 0.
+- **Source + proof files:** this repository is the source.
+  `SUBMISSION_PROOF.md` and the `evidence/*.json` files were generated
+  by the starter kit's proof-pack (status `PROOF_PACK_READY`, 5
+  confirmed transactions, secret scan passed) and are attached to the
+  final submission. **No private keys** are in this repository or in the
+  proof files; the tree was scanned for every wallet key used in this
+  challenge before and after publishing, with zero hits.
+
 **Pending:**
 
 - Track 1 funding: a live SponsorGuard must lock a registry balance
-  above the protocol water level — roughly 200 PROS at a 10 gwei cap,
-  roughly 400 PROS at a 20 gwei cap. That funding is granted by the
-  organizer after code review of this public repository; a request has
-  been prepared and is being submitted through the official channel.
-  Until it lands, SponsorGuard is fully tested locally (above) and the
-  on-chain boundary requirement is met against ChallengeSponsor.
+  above the protocol water level — roughly 400 PROS at the 20 gwei cap
+  this contract will run at (roughly 200 PROS at 10 gwei). Funding is
+  granted by the organizer after code review of this public repository;
+  a request in the guide's exact format ("Track 1 funding:
+  Ajeng Ayu Kusuma Wardani (solo)", requesting 400 PROS) has been
+  prepared for the official channel, ahead of the 16 Dec email deadline,
+  with funding decisions due 17 Dec. Until it lands, SponsorGuard is
+  fully tested locally (above) and the on-chain boundary requirement is
+  met against ChallengeSponsor.
 - Deployment of SponsorGuard itself, source verification on Pharosscan,
   and a live boundary re-run against SponsorGuard follow the funding.
 - The relay backend and the pool-health dashboard (quota dials, decision
