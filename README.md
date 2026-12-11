@@ -1,5 +1,7 @@
 # SponsorGuard
 
+![SponsorGuard cover: quota dial and lighthouse in the Pharos blue palette](docs/assets/cover.png)
+
 **A layered policy sponsor for Pharos Atlantic sponsored transactions.**
 Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 (Pharos Atlantic Testnet, chain ID 688689).
@@ -119,10 +121,14 @@ scripts/
                       funding-gated, exact calldata plan)
   RUNBOOK.md          Deployment, verification, and exit/refund procedure
 docs/
-  index.html          Live status dashboard (GitHub Pages: enable Pages on
-  assets/             the /docs folder) — reads Atlantic directly from the
-                      browser: ChallengeSponsor budgets as quota dials,
+  index.html          Live status dashboard, published at
+  assets/             https://ajengayukusu.github.io/sponsorguard-pharos/
+                      — reads Atlantic directly from the browser:
+                      ChallengeSponsor budgets as quota dials,
                       SponsorRegistry state, and the evidence ledger below
+SUBMISSION_PROOF.md   Boundaries, control, and fee-attribution proof
+evidence/             Proof-pack JSON evidence (secret scan passed)
+LICENSE               MIT
 foundry.toml          Solidity 0.8.24, EVM paris, optimizer 200 runs
 ```
 
@@ -227,12 +233,12 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
   `0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea`,
   status 1, sender balance delta exactly 0.
 - **Source + proof files:** this repository is the source.
-  `SUBMISSION_PROOF.md` and the `evidence/*.json` files were generated
-  by the starter kit's proof-pack (status `PROOF_PACK_READY`, 5
-  confirmed transactions, secret scan passed) and are attached to the
-  final submission. **No private keys** are in this repository or in the
-  proof files; the tree was scanned for every wallet key used in this
-  challenge before and after publishing, with zero hits.
+  [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) maps every guide
+  requirement to its receipt, and `evidence/*.json` holds the starter
+  kit proof-pack output (status `PROOF_PACK_READY`, 5 confirmed
+  transactions, secret scan passed). **No private keys** are in this
+  repository or in the proof files; the tree was scanned for every
+  wallet key used in this challenge before publishing, with zero hits.
 
 **Deployed (Atlantic, 11 Dec 2026):**
 
@@ -280,6 +286,5 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
 
 ## License
 
-MIT for SponsorGuard and GuardedCheckIn (see file headers). The Atlantic
-protocol interface in `contracts/ISponsor.sol` is restated so the project
-builds standalone.
+MIT — see [`LICENSE`](LICENSE). The Atlantic protocol interface in
+`contracts/ISponsor.sol` is restated so the project builds standalone.

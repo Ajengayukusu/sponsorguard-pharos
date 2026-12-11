@@ -1,0 +1,147 @@
+# SponsorGuard — Submission Proof
+
+Build Gasless on Pharos Developer Challenge, Track 1 (Custom `willPay`
+Policy Contract). Pharos Atlantic Testnet, chain ID 688689.
+Team: Ajeng Ayu Kusuma Wardani (solo), registration pack cohort_92.
+Guide: https://gist.github.com/code-tsao/92d422995552b995c03150009f3c9249
+
+## Deliverable
+
+- **SponsorGuard** (policy sponsor):
+  [`0x42648e81cbf39dff7552a6a1e5c91212c13cd934`](https://atlantic.pharosscan.xyz/address/0x42648e81cbf39dff7552a6a1e5c91212c13cd934)
+  — deployed 11 Dec 2026, tx
+  `0x42d5dd8a426b70a4ddd28b1ef3881257bb64b0b2d6d43ce3552dfb5d52535c82`,
+  block 34,392,018. Source verified on Pharosscan.
+- **GuardedCheckIn** (demo target):
+  [`0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`](https://atlantic.pharosscan.xyz/address/0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd)
+  — tx `0x7298247421d0f7efa8a0819074e5d358b5733d4288ab021a8a8a07273f55c05e`,
+  block 34,392,008. Source verified on Pharosscan.
+- **Source:** https://github.com/Ajengayukusu/sponsorguard-pharos
+  (original code, not a copy of the kit's reference contracts;
+  23 Foundry tests, all passing — run `forge test`).
+- **Live dashboard:** https://ajengayukusu.github.io/sponsorguard-pharos/
+  (reads Atlantic directly from the browser).
+- **Organizer code review:** passed 11 Dec 2026; Track 1 vault funding
+  pre-approved. Configuration follows the organizer's conditions:
+  `bucketCount` 16, registry gas-price cap set to the recommended
+  10 gwei (set tx
+  `0xd21bcc864ed601700b62e899c02926e57377e95902a9c76512a2d6892532149e`,
+  read back on-chain as 10,000,000,000 wei), GuardedCheckIn allowlisted
+  with `checkIn(uint256)` and `ping()`, user and selector budgets of
+  0.06 PROS granted to wallets A and B, wallet C deliberately ungranted.
+  Max cost of one sponsored call: 300,000 gas × 10 gwei = 0.003 PROS.
+- **Status at packaging:** guard paused, awaiting the organizer's
+  205 PROS vault lock in SponsorRegistry
+  (`0x6971878D08a820dCd2ac83a879752788aDE4F6C5`). On lock, the guard
+  unpauses and the live B-control / C-decline receipts through
+  SponsorGuard itself are appended below (swap point marked
+  `LIVE-GUARD-EVIDENCE`).
+
+## Boundary 1 — on-chain, approved then reverted (reservation kept)
+
+Against ChallengeSponsor (`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`),
+wallet A called `ReferenceApp.run(0)`. The sponsor approved, the target
+reverted, and the quota reservation was still spent:
+
+- Tx `0x261a48a1639c6bb841b01fb37f4b7d6259178219c0946057642131a17a88f920`
+  — type `0x53`, status `0x0`, block 34,261,453, gasUsed 34,233,
+  QuotaReserved log kept in the reverted receipt.
+- A's budget fell by exactly the reservation: 0.02 → 0.0185 PROS
+  (−0.0015 PROS). Sender balance delta: 0. Fee 0.000034233 PROS borne
+  by the payer via SponsorRegistry.
+- Explorer: https://atlantic.pharosscan.xyz/tx/0x261a48a1639c6bb841b01fb37f4b7d6259178219c0946057642131a17a88f920
+
+A second on-chain decline boundary sits beside it — identity spoofing:
+wallet C encoded wallet A in `payerData` to spend A's sponsorship.
+Declined by `willPay`, no reservation, C paid its own fee:
+
+- Tx `0xb6aefff3f2158bfd2048a836c3a538a6206020f0dbd2007c1c945a764e621477`
+  — type `0x53`, status `0x0`, block 34,261,404, gasUsed 29,120, no
+  QuotaReserved log; C's balance fell by exactly its own fee
+  0.00002912 PROS. A's budget was unchanged by the attack.
+- Value tampering was likewise declined: tx
+  `0x43520eaec1bed747b64312e8145948e75fc705e0ad59d88325a076ec3a8988d0`
+  (status `0x0`, no reservation, A paid its own fee).
+
+## Boundary 2 — reproducible policy decision (per-selector budget)
+
+SponsorGuard's per-(sender, selector) budget declines independently of
+the per-user budget. Reproduce locally:
+
+```bash
+forge test --match-test test_selector_budget_boundary_is_distinct_from_user_budget
+```
+
+Two approvals fit the selector budget; the third declines with the named
+reason `SelectorBudgetInsufficient` while the user budget still has
+room. The same decision is previewable on-chain through the read-only
+`checkPayment` view on the deployed guard, which returns the named
+`Decision` reason before anything is signed. The full suite (23 tests)
+also covers the per-user budget boundary (16 approvals, 17th declines),
+gas/fee cap edges (at cap approves, one unit over declines), epoch
+quotas and reset, the bucketed global budget across two users, grant
+non-restoration, idempotent top-ups, revoke, the circuit breaker, and
+the vault fund → cap → exit → claim cycle.
+
+<!-- LIVE-GUARD-EVIDENCE: after the organizer locks the 205 PROS vault,
+append here the live receipts through SponsorGuard itself: B control
+(status 1, payer = SponsorGuard, sender delta 0) and C decline
+(status 0, no reservation, C pays its own fee), with hashes, blocks,
+and budget deltas read back from the RPC. -->
+
+## Control — successful sponsored transaction from B
+
+- Tx `0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea`
+  — type `0x53`, status `0x1`, block 34,261,427, gasUsed 34,266,
+  QuotaReserved log present, payer ChallengeSponsor via SponsorRegistry.
+- Sender (wallet B) balance delta: exactly 0 wei. B's budget reserved
+  0.00053477 PROS (0.01 → 0.00946523 PROS).
+- Explorer: https://atlantic.pharosscan.xyz/tx/0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea
+
+Supporting Step 1 warmup evidence (FaucetSponsor): sponsored tx
+`0x9c1e75cb2a2ba91aa2e5b962d927b727d14833950813c07811a3848a4eedbfd8`,
+sender delta exactly 0 wei, sponsor locked balance fell by exactly the
+60,527 gas × 1 gwei fee. The type `0x53` envelope encoding was derived
+and cryptographically verified by this team before the starter kit was
+available; the kit's encoder agrees with it.
+
+## Evidence files
+
+`evidence/` in this repository, generated by the starter kit's
+proof-pack (status `PROOF_PACK_READY`, secret scan passed, 5 confirmed
+transactions) and re-read independently from the RPC:
+
+- `evidence/boundary-summary.json`
+- `evidence/challenge-01-isolation.json`
+- `evidence/challenge-02-ledger-forensics.json`
+- `evidence/b-control.json`
+
+Fee attribution is per transaction (receipt type `0x53`,
+`gasUsed × effectiveGasPrice`, sender balance delta, decoded payer
+logs), never from shared vault balance movement.
+
+## Reproduction
+
+```bash
+forge test                                   # 23 policy tests
+forge build
+OPERATOR_ADDRESS=0xYourOperator node scripts/deploy_dry_run.mjs
+```
+
+Boundary exercises (starter kit v0.20.0, own A/B/C keys in `.env`,
+never committed):
+
+```bash
+npm ci
+./lab preflight
+npm run challenge:01 -- --broadcast
+npm run challenge:02 -- --broadcast
+./lab proof-pack
+```
+
+## Safety
+
+No private keys are in this repository or in the evidence files. The
+tree was scanned for every wallet key used in this challenge before
+publishing, with zero hits. Testnet only; no other participant's
+wallet or sponsor was targeted.
