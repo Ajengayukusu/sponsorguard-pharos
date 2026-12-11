@@ -153,6 +153,58 @@ async function load() {
   }
 }
 
+/* ---------- checkPayment preview (read-only, no wallet) ---------- */
+/* Decision enum order mirrors SponsorGuard.Decision in the contract. */
+const DECISIONS = [
+  "Approved", "Paused", "WrongChain", "SenderMismatch", "NotSingleCall",
+  "TargetNotAllowed", "NonZeroValue", "SelectorNotAllowed",
+  "GasLimitTooHigh", "FeeCapTooHigh", "UserTxQuotaExceeded",
+  "SelectorTxQuotaExceeded", "UserBudgetInsufficient",
+  "SelectorBudgetInsufficient", "GlobalBudgetExceeded",
+];
+const word = (n) => BigInt(n).toString(16).padStart(64, "0");
+
+/* ABI-encodes checkPayment(PaymentContext) with one call. Verified
+   byte-identical against `cast calldata` for the same context. */
+function encodeCheckPayment(sender, target, value, selector, gas, feeWei) {
+  const data = selector.replace(/^0x/, "");
+  const bytesTail = word(data.length / 2) + data.padEnd(64, "0");
+  const callTail = addrWord(target) + word(value) + word(96) + bytesTail;
+  const callsTail = word(1) + word(32) + callTail;
+  const head =
+    word(688689) + addrWord(sender) + word(1) + word(gas) + word(feeWei) +
+    word(0) + word(256) + word(256 + callsTail.length / 2);
+  return "0xba6e0dc6" + word(32) + head + callsTail + word(0);
+}
+
+async function preview() {
+  const out = $("#pv-result");
+  const gas = BigInt(Math.max(0, Math.floor(Number($("#pv-gas").value) || 0)));
+  const feeWei = BigInt(Math.max(0, Math.round((Number($("#pv-fee").value) || 0) * 1e9)));
+  const data = encodeCheckPayment(
+    $("#pv-sender").value, $("#pv-target").value,
+    BigInt($("#pv-value").value), $("#pv-function").value, gas, feeWei
+  );
+  out.innerHTML = '<span class="dim">Asking the guard…</span>';
+  try {
+    const [result] = await batch([call(SPONSOR_GUARD, data)]);
+    if (!result || result.length < 2 + 64 * 3) throw new Error("empty result");
+    const decision = Number(BigInt("0x" + result.slice(2, 66)));
+    const reserve = BigInt("0x" + result.slice(66, 130));
+    const remaining = BigInt("0x" + result.slice(130, 194));
+    const name = DECISIONS[decision] || "Decision " + decision;
+    const pill = decision === 0 ? "" : decision === 1 ? "mid" : "no";
+    out.innerHTML =
+      `<span class="pill ${pill}">${name}</span> ` +
+      `<span class="mono">reserve ${fmtPros(reserve)} PROS · sender budget after ${fmtPros(remaining)} PROS</span>` +
+      (decision === 1
+        ? ' <span class="dim">Guard is paused until the organizer locks the vault; the preview itself is live.</span>'
+        : "");
+  } catch (err) {
+    out.innerHTML = '<span class="pill no">RPC unreachable</span> <span class="dim">Preview failed, retry in a moment. Nothing was signed or spent.</span>';
+  }
+}
+
 /* ---------- static fills ---------- */
 (function init() {
   const reg = $("#reg-addr");
@@ -168,6 +220,8 @@ async function load() {
   ).join("");
   WALLETS.forEach((w) => drawDial($("svg", document.getElementById(w.id)), null));
   $("#refresh").addEventListener("click", load);
+  $("#pv-run").addEventListener("click", preview);
+  preview();
   load();
   setInterval(load, 60000);
 })();

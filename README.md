@@ -114,7 +114,11 @@ contracts/
   SponsorGuard.sol    The Track 1 policy sponsor
   GuardedCheckIn.sol  Demo target application
 test/contracts/
-  SponsorGuard.t.sol  23 Foundry tests (no external libraries needed)
+  SponsorGuard.t.sol          23 unit tests (no external libraries needed)
+  SponsorGuardFuzz.t.sol      31 fuzz properties, 512 runs each
+  SponsorGuardInvariant.t.sol 12 invariants, stateful campaign
+  SponsorGuardPentest.t.sol   105 adversarial probes
+  SponsorGuardTestBase.sol    Shared fixture for the three suites above
 scripts/
   deploy_dry_run.mjs  Read-only Atlantic deployment dry run (never broadcasts)
   deploy_runbook.mjs  Full post-funding deployment runbook (dry-run default,
@@ -125,7 +129,9 @@ docs/
   assets/             https://ajengayukusu.github.io/sponsorguard-pharos/
                       — reads Atlantic directly from the browser:
                       ChallengeSponsor budgets as quota dials,
-                      SponsorRegistry state, and the evidence ledger below
+                      SponsorRegistry state, a read-only checkPayment
+                      policy preview (no wallet needed), and the
+                      evidence ledger below
 SUBMISSION_PROOF.md   Boundaries, control, and fee-attribution proof
 evidence/             Proof-pack JSON evidence (secret scan passed)
 LICENSE               MIT
@@ -140,12 +146,29 @@ Requires Foundry (forge 1.9.x used for the results below).
 forge test
 ```
 
-Verified result on this code (9 Dec 2026):
+Verified result on this code (12 Dec 2026):
 
 ```text
-Ran 23 tests for test/contracts/SponsorGuard.t.sol:SponsorGuardTest
-Suite result: ok. 23 passed; 0 failed; 0 skipped
+Ran 5 test suites: 160 tests passed; 0 failed; 0 skipped
+(23 unit + 31 fuzz at 512 runs each + 105 adversarial probes
+ + 1 invariant campaign checking 12 invariants, 64 runs x depth 48)
 ```
+
+The fuzz suite proves the properties, not examples: exact reserve
+accounting at any gas/fee inside the caps, every named decline at any
+input outside them, budget/quota/bucket boundaries exact to one wei,
+grant and top-up idempotence, and `checkPayment` agreeing with
+`willPay` on every generated context. The invariant campaign drives
+valid payments, tampered contexts, spoofs, top-ups, replays, pauses,
+and epoch advances against ghost accounting: budgets plus reserves
+always equal everything ever credited, the bucket ceiling is never
+crossed, and nobody is approved while paused or without credit. The
+adversarial suite probes call smuggling, malformed calldata, identity
+spoofing, replay, overflow-shaped inputs, role escalation, grant
+abuse, bucket collisions, decision-reason priority, constructor
+abuse, and vault exit abuse. The deployed contract source is
+unchanged by these suites; they test the exact code that passed the
+organizer's code review.
 
 The suite covers, among others: the clean control approval and its exact
 reservation; spoofed-sender and `payerData` redirection declines; every

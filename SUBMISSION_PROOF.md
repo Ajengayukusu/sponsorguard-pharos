@@ -18,9 +18,12 @@ Guide: https://gist.github.com/code-tsao/92d422995552b995c03150009f3c9249
   block 34,392,008. Source verified on Pharosscan.
 - **Source:** https://github.com/Ajengayukusu/sponsorguard-pharos
   (original code, not a copy of the kit's reference contracts;
-  23 Foundry tests, all passing — run `forge test`).
+  160 Foundry tests, all passing — run `forge test`: 23 unit,
+  31 fuzz properties at 512 runs each, 105 adversarial probes, and
+  an invariant campaign checking 12 invariants).
 - **Live dashboard:** https://ajengayukusu.github.io/sponsorguard-pharos/
-  (reads Atlantic directly from the browser).
+  (reads Atlantic directly from the browser; includes a read-only
+  `checkPayment` policy preview a judge can run without a wallet).
 - **Organizer code review:** passed 11 Dec 2026; Track 1 vault funding
   pre-approved. Configuration follows the organizer's conditions:
   `bucketCount` 16, registry gas-price cap set to the recommended
@@ -76,7 +79,7 @@ Two approvals fit the selector budget; the third declines with the named
 reason `SelectorBudgetInsufficient` while the user budget still has
 room. The same decision is previewable on-chain through the read-only
 `checkPayment` view on the deployed guard, which returns the named
-`Decision` reason before anything is signed. The full suite (23 tests)
+`Decision` reason before anything is signed. The full suite (160 tests: unit, fuzz, invariant, adversarial)
 also covers the per-user budget boundary (16 approvals, 17th declines),
 gas/fee cap edges (at cap approves, one unit over declines), epoch
 quotas and reset, the bucketed global budget across two users, grant
@@ -123,7 +126,7 @@ logs), never from shared vault balance movement.
 ## Reproduction
 
 ```bash
-forge test                                   # 23 policy tests
+forge test                                   # 160 policy tests
 forge build
 OPERATOR_ADDRESS=0xYourOperator node scripts/deploy_dry_run.mjs
 ```

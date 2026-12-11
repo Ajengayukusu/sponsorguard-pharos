@@ -90,10 +90,52 @@
         <div><dt>Fee cap</dt><dd class="mono">10 gwei</dd></div>
         <div><dt>Max cost per call</dt><dd class="mono">0.003 PROS</dd></div>
         <div><dt>Global budget buckets</dt><dd class="mono">16</dd></div>
-        <div><dt>Contract tests</dt><dd class="mono">23 passed</dd></div>
+        <div><dt>Contract tests</dt><dd class="mono">160 passed</dd></div>
       </dl>
     </section>
   </div>
+
+  <section aria-label="Policy preview">
+    <h2>Policy preview <span class="dim mono">checkPayment · read-only · no wallet</span></h2>
+    <div class="preview">
+      <label>Sender
+        <select id="pv-sender">
+          <option value="0x7a93b182704CdB9475EBA6829f36026576a5b155">Wallet A</option>
+          <option value="0x7f4cAAc131af05a3936C924742765622A45D8929" selected>Wallet B · control</option>
+          <option value="0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c">Wallet C · no grant</option>
+        </select>
+      </label>
+      <label>Target
+        <select id="pv-target">
+          <option value="0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd" selected>GuardedCheckIn</option>
+          <option value="0x000000000000000000000000000000000000dEaD">Other address</option>
+        </select>
+      </label>
+      <label>Function
+        <select id="pv-function">
+          <option value="0xe95a644f" selected>checkIn(uint256)</option>
+          <option value="0x5c36b186">ping()</option>
+          <option value="0xdeadbeef">unknown selector</option>
+        </select>
+      </label>
+      <label>Value
+        <select id="pv-value">
+          <option value="0" selected>0</option>
+          <option value="1">1 wei</option>
+        </select>
+      </label>
+      <label>Gas limit
+        <input id="pv-gas" type="number" value="60000" min="0" step="1000">
+      </label>
+      <label>Fee (gwei)
+        <input id="pv-fee" type="number" value="10" min="0" step="1">
+      </label>
+      <button id="pv-run" type="button">Preview decision</button>
+    </div>
+    <p class="preview-result" id="pv-result" aria-live="polite">
+      <span class="dim">Ask the deployed guard. Nothing is signed, nothing is spent.</span>
+    </p>
+  </section>
 
   <section aria-label="Evidence">
     <h2>Evidence <span class="dim">Atlantic, 9–11 Dec 2026</span></h2>

@@ -190,6 +190,52 @@ table.ledger {
 .pill.no { background: var(--redline); }
 .pill.mid { background: var(--blue); }
 
+/* checkPayment preview */
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--blue);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.preview label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ocean);
+}
+.preview select, .preview input {
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.preview input { width: 118px; }
+.preview button {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--blue);
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.preview button:hover { background: var(--ocean); }
+.preview-result {
+  margin: 12px 2px 0;
+  font-size: 15px;
+  min-height: 24px;
+}
+
 footer {
   display: flex;
   flex-wrap: wrap;
