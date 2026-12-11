@@ -165,15 +165,17 @@ estimates deployment gas from the compiled bytecode. It never signs and
 never broadcasts. Measured on Atlantic, block 34,261,829: deployment
 estimate **3,070,223 gas** (≈ 0.0307 PROS at the observed 10 gwei).
 
-Real deployment, once Track 1 funding is approved, follows the standard
-order — deploy (it starts paused), allowlist targets and selectors,
-grant budgets, set the registry gas-price cap, lock funds, unpause last:
+Deployment (executed 11 Dec 2026 after the organizer's code review and
+funding pre-approval) followed the standard order — deploy (it starts
+paused), allowlist targets and selectors, grant budgets, set the
+registry gas-price cap; the vault lock is performed by the organizer,
+and unpause comes last, after the lock:
 
 ```bash
 forge create contracts/SponsorGuard.sol:SponsorGuard \
   --rpc-url "$PHAROS_RPC_URL" --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast \
   --constructor-args 0x6971878d08a820dCd2ac83a879752788aDE4F6C5 \
-    "$OPERATOR_ADDRESS" 300000 20000000000 16
+    "$OPERATOR_ADDRESS" 300000 10000000000 16
 ```
 
 ## Status — what is proven, what is pending
@@ -232,28 +234,39 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
   proof files; the tree was scanned for every wallet key used in this
   challenge before and after publishing, with zero hits.
 
+**Deployed (Atlantic, 11 Dec 2026):**
+
+- The organizer's code review of this repository passed on 11 Dec 2026
+  and vault funding was pre-approved. SponsorGuard is deployed at
+  [`0x42648e81cbf39dff7552a6a1e5c91212c13cd934`](https://atlantic.pharosscan.xyz/address/0x42648e81cbf39dff7552a6a1e5c91212c13cd934)
+  (deploy tx
+  `0x42d5dd8a426b70a4ddd28b1ef3881257bb64b0b2d6d43ce3552dfb5d52535c82`,
+  block 34,392,018), with GuardedCheckIn at
+  [`0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`](https://atlantic.pharosscan.xyz/address/0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd).
+  Source for both contracts is verified on Pharosscan.
+- Configuration read back on-chain after deployment: `bucketCount` 16,
+  gas cap 300,000/tx, fee cap 10 gwei (the organizer's recommended cap;
+  Atlantic baseFee is 1 gwei), GuardedCheckIn allowlisted with
+  `checkIn(uint256)` and `ping()` selectors, user and selector budgets
+  of 0.06 PROS granted to wallets A and B (C deliberately ungranted),
+  registry `maxGasPriceOf(SponsorGuard)` read back as 10 gwei
+  (set tx
+  `0xd21bcc864ed601700b62e899c02926e57377e95902a9c76512a2d6892532149e`).
+  Max cost per sponsored call: 300,000 × 10 gwei = 0.003 PROS.
+- The guard is still **paused**, deliberately: it unpauses only after
+  the organizer locks the 205 PROS vault balance in SponsorRegistry.
+
 **Pending:**
 
-- Track 1 funding: a live SponsorGuard must lock a registry balance
-  above the protocol water level — roughly 400 PROS at the 20 gwei cap
-  this contract will run at (roughly 200 PROS at 10 gwei). Funding is
-  granted by the organizer after code review of this public repository.
-  The request, in the guide's exact format and requesting 400 PROS, was
-  sent to the organizer on 9 Dec 2026, ahead of the 16 Dec email
-  deadline; funding decisions are due 17 Dec. Until it lands,
-  SponsorGuard is fully tested locally (above) and the on-chain
-  boundary requirement is met against ChallengeSponsor.
-- Deployment of SponsorGuard itself, source verification on Pharosscan,
-  and a live boundary re-run against SponsorGuard follow the funding.
-  The deployment runbook is prepared and dry-run verified
-  (`scripts/deploy_runbook.mjs`, `scripts/RUNBOOK.md`); it is
-  funding-gated and broadcasts nothing before the decision.
-- The live status dashboard is built (`docs/`): quota dials for the
-  ChallengeSponsor budgets, registry state, the SponsorGuard policy
-  panel (honestly marked not deployed until funding lands), and the
-  evidence ledger. The relay backend remains a later phase; the policy
-  contract in this repository is the Track 1 deliverable and does not
-  depend on it.
+- Vault lock by the organizer (205 PROS at the 10 gwei cap), then
+  unpause and a live boundary re-run against SponsorGuard itself
+  (B control through the guard, C decline), added to this evidence
+  table and to `SUBMISSION_PROOF.md`.
+- The live status dashboard (`docs/`,
+  https://ajengayukusu.github.io/sponsorguard-pharos/) reads the
+  deployed guard's vault state live from the RPC. The relay backend
+  remains a later phase; the policy contract in this repository is the
+  Track 1 deliverable and does not depend on it.
 
 ## Security notes
 

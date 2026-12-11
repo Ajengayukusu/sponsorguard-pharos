@@ -7,6 +7,7 @@ const RPC = "https://atlantic.dplabs-internal.com";
 const EXPLORER = "https://atlantic.pharosscan.xyz";
 const REGISTRY = "0x6971878d08a820dCd2ac83a879752788aDE4F6C5";
 const CHALLENGE_SPONSOR = "0xfa219F1493D5ee63cEbC266327E40F0A299D431B";
+const SPONSOR_GUARD = "0x42648e81cbf39dff7552a6a1e5c91212c13cd934";
 
 const WALLETS = [
   { id: "dial-a", key: "A", addr: "0x7a93b182704CdB9475EBA6829f36026576a5b155", grantWei: 20000000000000000n },
@@ -22,6 +23,8 @@ const EVIDENCE = [
   ["Kata 01 · B control", "ok", "Approved — sender paid 0", "0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea"],
   ["Kata 02 · A run(0)", "mid", "Reverted — approved first, 0.0015 PROS reserved", "0x261a48a1639c6bb841b01fb37f4b7d6259178219c0946057642131a17a88f920"],
   ["Kata 02 · A direct willPay", "mid", "Self-paid — budget untouched", "0x736e9bc6cbb48f7ef32f07168a4c70edcb0a7faa0027c7625009def78797ef17"],
+  ["SponsorGuard deploy · 11 Dec", "ok", "Deployed — source verified on Pharosscan", "0x42d5dd8a426b70a4ddd28b1ef3881257bb64b0b2d6d43ce3552dfb5d52535c82"],
+  ["SponsorGuard · setVaultMaxGasPrice 10 gwei", "ok", "Set — registry cap read back 10 gwei", "0xd21bcc864ed601700b62e899c02926e57377e95902a9c76512a2d6892532149e"],
 ];
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -111,9 +114,12 @@ async function load() {
       call(REGISTRY, SEL.withdrawDelay),
       call(CHALLENGE_SPONSOR, SEL.paused),
       call(CHALLENGE_SPONSOR, SEL.maxGasLimit),
+      call(REGISTRY, SEL.lockedBalanceOf + addrWord(SPONSOR_GUARD)),
+      call(REGISTRY, SEL.maxGasPriceOf + addrWord(SPONSOR_GUARD)),
+      call(SPONSOR_GUARD, SEL.paused),
     ];
     const r = await batch(calls);
-    const [chainId, block, gasPrice, bA, bB, bC, , , , locked, capWei, delay, paused, gasLimit] = r;
+    const [chainId, block, gasPrice, bA, bB, bC, , , , locked, capWei, delay, paused, gasLimit, sgLocked, sgCapWei, sgPaused] = r;
 
     $("#chain").textContent = "Chain " + (chainId ? Number(BigInt(chainId)) : "688689");
     $("#block").textContent = "Block " + fmtInt(block ? Number(BigInt(block)) : null);
@@ -136,6 +142,9 @@ async function load() {
     $("#cs-status").textContent = paused === null ? "—" : BigInt(paused) === 0n ? "Active" : "Paused";
     $("#cs-gaslimit").textContent = gasLimit ? fmtInt(Number(BigInt(gasLimit))) + " gas" : "—";
     $("#reg-delay").textContent = delay ? fmtInt(Number(BigInt(delay))) + " blocks" : "—";
+    $("#sg-locked").textContent = sgLocked ? fmtPros(BigInt(sgLocked)) + " PROS" : "—";
+    $("#sg-cap").textContent = sgCapWei ? (Number(BigInt(sgCapWei)) / 1e9).toString() + " gwei" : "—";
+    $("#sg-paused").textContent = sgPaused === null ? "—" : BigInt(sgPaused) === 0n ? "Active" : "Paused (until vault lock)";
     conn.className = "dot dot-ok";
   } catch (err) {
     conn.className = "dot dot-err";
@@ -149,6 +158,9 @@ async function load() {
   const reg = $("#reg-addr");
   reg.textContent = shortAddr(REGISTRY);
   reg.href = `${EXPLORER}/address/${REGISTRY}`;
+  const sg = $("#sg-addr");
+  sg.textContent = shortAddr(SPONSOR_GUARD);
+  sg.href = `${EXPLORER}/address/${SPONSOR_GUARD}`;
   const tbody = $("#evidence");
   tbody.innerHTML = EVIDENCE.map(([check, kind, result, hash]) =>
     `<tr><td>${check}</td><td class="result"><span class="pill ${kind === "ok" ? "" : kind}">${result.split(" — ")[0]}</span> ${result.includes(" — ") ? result.split(" — ")[1] : ""}</td>` +

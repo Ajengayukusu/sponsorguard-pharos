@@ -80,12 +80,15 @@
 
     <section aria-label="SponsorGuard">
       <h2>SponsorGuard</h2>
-      <p class="status-line"><span class="dot dot-amber"></span><span id="sg-status">Not deployed. Track 1 funding decision pending — organizer decisions 17 Dec 2026.</span></p>
+      <p class="status-line"><span class="dot dot-amber"></span><span id="sg-status">Deployed 11 Dec 2026. Code review passed, funding pre-approved — awaiting vault lock by organizer.</span></p>
       <dl class="ledger-list">
-        <div><dt>Funding requested</dt><dd class="mono">400 PROS</dd></div>
-        <div><dt>Gas cap (as coded)</dt><dd class="mono">300,000 / tx</dd></div>
-        <div><dt>Fee cap (as coded)</dt><dd class="mono">20 gwei</dd></div>
-        <div><dt>Max cost per call</dt><dd class="mono">0.006 PROS</dd></div>
+        <div><dt>Contract</dt><dd><a class="mono dim" id="sg-addr" target="_blank" rel="noopener"></a></dd></div>
+        <div><dt>Vault locked (live)</dt><dd class="mono" id="sg-locked">—</dd></div>
+        <div><dt>Vault gas-price cap (live)</dt><dd class="mono" id="sg-cap">—</dd></div>
+        <div><dt>Status (live)</dt><dd class="mono" id="sg-paused">—</dd></div>
+        <div><dt>Gas cap</dt><dd class="mono">300,000 / tx</dd></div>
+        <div><dt>Fee cap</dt><dd class="mono">10 gwei</dd></div>
+        <div><dt>Max cost per call</dt><dd class="mono">0.003 PROS</dd></div>
         <div><dt>Global budget buckets</dt><dd class="mono">16</dd></div>
         <div><dt>Contract tests</dt><dd class="mono">23 passed</dd></div>
       </dl>
@@ -93,7 +96,7 @@
   </div>
 
   <section aria-label="Evidence">
-    <h2>Evidence <span class="dim">Atlantic, 9 Dec 2026</span></h2>
+    <h2>Evidence <span class="dim">Atlantic, 9–11 Dec 2026</span></h2>
     <div class="table-wrap">
     <table class="ledger">
       <thead><tr><th>Check</th><th>Result</th><th>Transaction</th></tr></thead>
