@@ -33,12 +33,11 @@ Guide: https://gist.github.com/code-tsao/92d422995552b995c03150009f3c9249
   with `checkIn(uint256)` and `ping()`, user and selector budgets of
   0.06 PROS granted to wallets A and B, wallet C deliberately ungranted.
   Max cost of one sponsored call: 300,000 gas × 10 gwei = 0.003 PROS.
-- **Status at packaging:** guard paused, awaiting the organizer's
-  205 PROS vault lock in SponsorRegistry
-  (`0x6971878D08a820dCd2ac83a879752788aDE4F6C5`). On lock, the guard
-  unpauses and the live B-control / C-decline receipts through
-  SponsorGuard itself are appended below (swap point marked
-  `LIVE-GUARD-EVIDENCE`).
+- **Status: live.** The organizer locked exactly 205 PROS in
+  SponsorRegistry (`0x6971878D08a820dCd2ac83a879752788aDE4F6C5`) on
+  12 Dec 2026. The guard was unpaused the same night and sponsored
+  real transactions; receipts are in the live section below and in
+  `evidence/live-guard.json`.
 
 ## Boundary 1 — on-chain, approved then reverted (reservation kept)
 
@@ -86,11 +85,43 @@ quotas and reset, the bucketed global budget across two users, grant
 non-restoration, idempotent top-ups, revoke, the circuit breaker, and
 the vault fund → cap → exit → claim cycle.
 
-<!-- LIVE-GUARD-EVIDENCE: after the organizer locks the 205 PROS vault,
-append here the live receipts through SponsorGuard itself: B control
-(status 1, payer = SponsorGuard, sender delta 0) and C decline
-(status 0, no reservation, C pays its own fee), with hashes, blocks,
-and budget deltas read back from the RPC. -->
+## Live through SponsorGuard itself — 12 Dec 2026
+
+Vault lock verified on-chain before any test: `lockedBalanceOf`
+exactly 205 PROS at the 10 gwei cap, guard still paused. Unpause by
+owner: tx
+`0x5d35806e88403f44cea43246a9683da1383cff36f90b3b37cb0667964d9a90c0`,
+block 34,504,079, status `0x1`. Then three sponsored type `0x53`
+transactions with SponsorGuard as payer, each previewed first through
+the read-only `checkPayment` view (named `Decision` shown) and every
+receipt re-read from the RPC:
+
+1. **B control — Approved.** `checkIn(uint256)` on GuardedCheckIn.
+   Tx `0x4748acd38d9d758e202e10af7bf9410dbaa67dfe6aa38a01708e9e9a5fbb813f`,
+   status `0x1`, block 34,504,102, gasUsed 150,872, payer
+   SponsorGuard. Sender balance delta: exactly 0 wei. B budget
+   0.06 → 0.058 PROS (reserve 200,000 gas × 10 gwei = 0.002 PROS).
+   Vault paid the actual fee: locked balance fell by exactly
+   150,872 × 1 gwei.
+   Explorer: https://atlantic.pharosscan.xyz/tx/0x4748acd38d9d758e202e10af7bf9410dbaa67dfe6aa38a01708e9e9a5fbb813f
+2. **C decline — UserBudgetInsufficient.** Same call, C holds no grant.
+   Tx `0xc6fc359e2290e7b3367bf930a3546e12317985102672764fca498ea49b58101c`,
+   status `0x0`, block 34,504,141, gasUsed 41,914, no logs, no
+   reservation. C paid its own fee (balance delta exactly
+   −41,914 × 1 gwei); the sponsor paid nothing and the vault did not
+   move.
+   Explorer: https://atlantic.pharosscan.xyz/tx/0xc6fc359e2290e7b3367bf930a3546e12317985102672764fca498ea49b58101c
+3. **A decline — SelectorNotAllowed.** Non-allowlisted selector
+   `0xdeadbeef` on GuardedCheckIn.
+   Tx `0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a`,
+   status `0x0`, block 34,504,489, gasUsed 30,411. Declined by name
+   before any budget check; A paid its own fee; A budget and vault
+   unchanged to the wei.
+   Explorer: https://atlantic.pharosscan.xyz/tx/0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a
+
+Post-run state read back: guard active (not paused), locked balance
+204.999849128 PROS, user budgets A 0.06 / B 0.058 / C 0 PROS. Full
+machine-readable record: `evidence/live-guard.json`.
 
 ## Control — successful sponsored transaction from B
 
@@ -118,6 +149,7 @@ transactions) and re-read independently from the RPC:
 - `evidence/challenge-01-isolation.json`
 - `evidence/challenge-02-ledger-forensics.json`
 - `evidence/b-control.json`
+- `evidence/live-guard.json` (live SponsorGuard run, 12 Dec 2026)
 
 Fee attribution is per transaction (receipt type `0x53`,
 `gasUsed × effectiveGasPrice`, sender balance delta, decoded payer

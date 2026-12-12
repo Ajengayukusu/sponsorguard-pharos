@@ -1,0 +1,89 @@
+{
+  "description": "Live SponsorGuard run after organizer vault lock, 12 Dec 2026. Every value read back from Atlantic RPC (chain 688689).",
+  "sponsorGuard": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934",
+  "guardedCheckIn": "0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd",
+  "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+  "vaultLock": {
+    "lockedWei": "205000000000000000000",
+    "lockedPros": "205",
+    "capGwei": 10,
+    "verifiedAtBlock": 34504074,
+    "pausedBeforeUnpause": true
+  },
+  "unpause": {
+    "txHash": "0x5d35806e88403f44cea43246a9683da1383cff36f90b3b37cb0667964d9a90c0",
+    "explorer": "https://atlantic.pharosscan.xyz/tx/0x5d35806e88403f44cea43246a9683da1383cff36f90b3b37cb0667964d9a90c0",
+    "block": 34504079,
+    "status": "0x1",
+    "gasUsed": 29872,
+    "call": "setPaused(false) by owner"
+  },
+  "steps": [
+    {
+      "name": "B control checkIn via SponsorGuard",
+      "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+      "previewDecision": "Approved",
+      "txHash": "0x4748acd38d9d758e202e10af7bf9410dbaa67dfe6aa38a01708e9e9a5fbb813f",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x4748acd38d9d758e202e10af7bf9410dbaa67dfe6aa38a01708e9e9a5fbb813f",
+      "type": "0x53",
+      "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934",
+      "status": "0x1",
+      "block": 34504102,
+      "gasUsed": 150872,
+      "effectiveGasPriceWei": "1000000000",
+      "senderDeltaWei": "0",
+      "userBudgetBeforeWei": "60000000000000000",
+      "userBudgetAfterWei": "58000000000000000",
+      "userBudgetDeltaWei": "-2000000000000000",
+      "lockedDeltaWei": "-150872000000000",
+      "note": "Reserve 200,000 gas x 10 gwei = 0.002 PROS charged to B budget; vault paid the actual 150,872 gas x 1 gwei fee; B balance moved exactly 0 wei."
+    },
+    {
+      "name": "C decline zero budget",
+      "sender": "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c",
+      "previewDecision": "UserBudgetInsufficient",
+      "txHash": "0xc6fc359e2290e7b3367bf930a3546e12317985102672764fca498ea49b58101c",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xc6fc359e2290e7b3367bf930a3546e12317985102672764fca498ea49b58101c",
+      "type": "0x53",
+      "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934",
+      "status": "0x0",
+      "block": 34504141,
+      "gasUsed": 41914,
+      "effectiveGasPriceWei": "1000000000",
+      "senderDeltaWei": "-41914000000000",
+      "userBudgetBeforeWei": "0",
+      "userBudgetAfterWei": "0",
+      "userBudgetDeltaWei": "0",
+      "lockedDeltaWei": "0",
+      "note": "Declined by willPay, no reservation, no logs; C paid its own 41,914 gas x 1 gwei fee; sponsor paid nothing."
+    },
+    {
+      "name": "A decline selector not allowed",
+      "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+      "previewDecision": "SelectorNotAllowed",
+      "txHash": "0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a",
+      "type": "0x53",
+      "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934",
+      "status": "0x0",
+      "block": 34504489,
+      "gasUsed": 30411,
+      "effectiveGasPriceWei": "1000000000",
+      "senderDeltaWei": "-30411000000000",
+      "userBudgetBeforeWei": "60000000000000000",
+      "userBudgetAfterWei": "60000000000000000",
+      "userBudgetDeltaWei": "0",
+      "lockedDeltaWei": "0",
+      "note": "Non-allowlisted selector 0xdeadbeef declined by name before any budget check; A paid its own fee; budgets and vault untouched."
+    }
+  ],
+  "postState": {
+    "lockedWei": "204999849128000000000",
+    "paused": false,
+    "userBudgetsWei": {
+      "A": "60000000000000000",
+      "B": "58000000000000000",
+      "C": "0"
+    }
+  }
+}

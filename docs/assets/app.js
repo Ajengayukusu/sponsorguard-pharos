@@ -25,6 +25,10 @@ const EVIDENCE = [
   ["Kata 02 · A direct willPay", "mid", "Self-paid — budget untouched", "0x736e9bc6cbb48f7ef32f07168a4c70edcb0a7faa0027c7625009def78797ef17"],
   ["SponsorGuard deploy · 11 Dec", "ok", "Deployed — source verified on Pharosscan", "0x42d5dd8a426b70a4ddd28b1ef3881257bb64b0b2d6d43ce3552dfb5d52535c82"],
   ["SponsorGuard · setVaultMaxGasPrice 10 gwei", "ok", "Set — registry cap read back 10 gwei", "0xd21bcc864ed601700b62e899c02926e57377e95902a9c76512a2d6892532149e"],
+  ["Live · vault locked 205 PROS, guard unpaused", "ok", "Active — 12 Dec 2026", "0x5d35806e88403f44cea43246a9683da1383cff36f90b3b37cb0667964d9a90c0"],
+  ["Live · B control through SponsorGuard", "ok", "Approved — sender paid 0, budget 0.06 to 0.058 PROS", "0x4748acd38d9d758e202e10af7bf9410dbaa67dfe6aa38a01708e9e9a5fbb813f"],
+  ["Live · C decline, no grant", "no", "UserBudgetInsufficient — C paid its own fee", "0xc6fc359e2290e7b3367bf930a3546e12317985102672764fca498ea49b58101c"],
+  ["Live · A unknown selector", "no", "SelectorNotAllowed — budgets untouched", "0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a"],
 ];
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -144,7 +148,7 @@ async function load() {
     $("#reg-delay").textContent = delay ? fmtInt(Number(BigInt(delay))) + " blocks" : "—";
     $("#sg-locked").textContent = sgLocked ? fmtPros(BigInt(sgLocked)) + " PROS" : "—";
     $("#sg-cap").textContent = sgCapWei ? (Number(BigInt(sgCapWei)) / 1e9).toString() + " gwei" : "—";
-    $("#sg-paused").textContent = sgPaused === null ? "—" : BigInt(sgPaused) === 0n ? "Active" : "Paused (until vault lock)";
+    $("#sg-paused").textContent = sgPaused === null ? "—" : BigInt(sgPaused) === 0n ? "Active" : "Paused";
     conn.className = "dot dot-ok";
   } catch (err) {
     conn.className = "dot dot-err";
@@ -198,7 +202,7 @@ async function preview() {
       `<span class="pill ${pill}">${name}</span> ` +
       `<span class="mono">reserve ${fmtPros(reserve)} PROS · sender budget after ${fmtPros(remaining)} PROS</span>` +
       (decision === 1
-        ? ' <span class="dim">Guard is paused until the organizer locks the vault; the preview itself is live.</span>'
+        ? ' <span class="dim">Guard is paused; the preview itself is live.</span>'
         : "");
   } catch (err) {
     out.innerHTML = '<span class="pill no">RPC unreachable</span> <span class="dim">Preview failed, retry in a moment. Nothing was signed or spent.</span>';

@@ -282,20 +282,32 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
   (set tx
   `0xd21bcc864ed601700b62e899c02926e57377e95902a9c76512a2d6892532149e`).
   Max cost per sponsored call: 300,000 × 10 gwei = 0.003 PROS.
-- The guard is still **paused**, deliberately: it unpauses only after
-  the organizer locks the 205 PROS vault balance in SponsorRegistry.
+- The organizer locked exactly **205 PROS** in SponsorRegistry on
+  12 Dec 2026 at the 10 gwei cap. The guard was unpaused the same
+  night (tx
+  `0x5d35806e88403f44cea43246a9683da1383cff36f90b3b37cb0667964d9a90c0`)
+  and is **live**.
 
-**Pending:**
+**Live through SponsorGuard itself (12 Dec 2026):**
 
-- Vault lock by the organizer (205 PROS at the 10 gwei cap), then
-  unpause and a live boundary re-run against SponsorGuard itself
-  (B control through the guard, C decline), added to this evidence
-  table and to `SUBMISSION_PROOF.md`.
+- **B control — Approved:** tx
+  `0x4748acd38d9d758e202e10af7bf9410dbaa67dfe6aa38a01708e9e9a5fbb813f`,
+  status 1, payer SponsorGuard, sender balance delta exactly 0 wei,
+  B budget 0.06 → 0.058 PROS, vault paid the 150,872 gas × 1 gwei fee.
+- **C decline — UserBudgetInsufficient:** tx
+  `0xc6fc359e2290e7b3367bf930a3546e12317985102672764fca498ea49b58101c`,
+  status 0, no reservation; C paid its own fee, sponsor paid nothing.
+- **A decline — SelectorNotAllowed:** tx
+  `0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a`,
+  status 0; declined by name, budgets and vault unchanged.
+- Full record with exact wei deltas: `evidence/live-guard.json` and
+  the live section of `SUBMISSION_PROOF.md`.
 - The live status dashboard (`docs/`,
   https://ajengayukusu.github.io/sponsorguard-pharos/) reads the
-  deployed guard's vault state live from the RPC. The relay backend
-  remains a later phase; the policy contract in this repository is the
-  Track 1 deliverable and does not depend on it.
+  deployed guard's vault state live from the RPC and offers a
+  read-only `checkPayment` preview. The relay backend remains a
+  later phase; the policy contract in this repository is the Track 1
+  deliverable and does not depend on it.
 
 ## Security notes
 
