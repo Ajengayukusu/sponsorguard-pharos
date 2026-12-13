@@ -256,3 +256,6 @@ footer {
   .ledger th, .ledger td { padding: 7px 8px; }
   .ledger td.tx a { font-size: 12px; word-break: break-all; }
 }
+
+.trial{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0}
+.trial button{cursor:pointer}

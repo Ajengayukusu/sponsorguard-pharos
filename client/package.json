@@ -1,0 +1,21 @@
+{
+  "name": "sponsorguard-client",
+  "version": "0.1.0",
+  "description": "Zero-dependency client for SponsorGuard on Pharos Atlantic: checkPayment preview, named decision decoding, type 0x53 envelope builder.",
+  "type": "module",
+  "main": "sponsorguard-client.mjs",
+  "exports": {
+    ".": "./sponsorguard-client.mjs"
+  },
+  "files": [
+    "sponsorguard-client.mjs",
+    "README.md"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "test": "node --test test/client.test.mjs"
+  }
+}

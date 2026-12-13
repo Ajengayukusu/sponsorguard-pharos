@@ -229,3 +229,24 @@ async function preview() {
   load();
   setInterval(load, 60000);
 })();
+
+// Reviewer trial: one tap fills the preview with a proven live scenario and runs it.
+const TRIALS = {
+  approve:  { sender: "0x7f4cAAc131af05a3936C924742765622A45D8929", fn: "0xe95a644f", expect: "Approved, as in live tx 0x4748acd3" },
+  budget:   { sender: "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c", fn: "0xe95a644f", expect: "UserBudgetInsufficient, as in live tx 0xc6fc359e" },
+  selector: { sender: "0x7a93b182704CdB9475EBA6829f36026576a5b155", fn: "0xdeadbeef", expect: "SelectorNotAllowed, as in live tx 0xd356016e" },
+};
+document.querySelectorAll("[data-trial]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const t = TRIALS[btn.dataset.trial];
+    document.getElementById("pv-sender").value = t.sender;
+    document.getElementById("pv-target").selectedIndex = 0;
+    document.getElementById("pv-function").value = t.fn;
+    document.getElementById("pv-value").value = "0";
+    document.getElementById("pv-gas").value = "60000";
+    document.getElementById("pv-fee").value = "10";
+    document.getElementById("pv-result").innerHTML =
+      `<span class="dim">Expected: ${t.expect}. Asking the deployed guard...</span>`;
+    document.getElementById("pv-run").click();
+  });
+});

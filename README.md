@@ -26,8 +26,11 @@ Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 5. **Reproduce:** `forge test` runs 160 tests (unit, fuzz, invariant,
    adversarial). SponsorGuard line coverage 97.25%, function coverage
    100% (`forge coverage`). Adopting it in another app:
-   [`INTEGRATION.md`](INTEGRATION.md). Threat model:
-   [`SECURITY.md`](SECURITY.md).
+   [`INTEGRATION.md`](INTEGRATION.md) with the zero-dependency
+   [`client/`](client/) library and a second example app in
+   [`examples/second-app/`](examples/second-app/). Threat model:
+   [`SECURITY.md`](SECURITY.md). Measured comparison against the reference
+   sponsors: [`BENCHMARK.md`](BENCHMARK.md).
 
 > *The harbour signal room for sponsored gas.*
 > SponsorGuard is drawn like a nautical chart in the Pharos palette: a
@@ -157,6 +160,9 @@ docs/
                       evidence ledger below
 SUBMISSION_PROOF.md   Boundaries, control, and fee-attribution proof
 INTEGRATION.md        Adopting SponsorGuard in another Atlantic app
+BENCHMARK.md          Measured comparison vs the reference sponsors
+client/               Zero-dependency JS client (preview, decoder, 0x53 builder)
+examples/second-app/  Independent consumer app built on the client
 SECURITY.md           Threat model, defences, and honest limits
 evidence/             Proof-pack JSON evidence (secret scan passed)
 LICENSE               MIT
