@@ -6,8 +6,6 @@
 Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 (Pharos Atlantic Testnet, chain ID 688689).
 
-[![tests](https://github.com/Ajengayukusu/sponsorguard-pharos/actions/workflows/test.yml/badge.svg)](https://github.com/Ajengayukusu/sponsorguard-pharos/actions/workflows/test.yml)
-
 ## Judge quickstart (2 minutes, no wallet)
 
 1. **Live dashboard:** https://ajengayukusu.github.io/sponsorguard-pharos/
@@ -160,7 +158,6 @@ docs/
 SUBMISSION_PROOF.md   Boundaries, control, and fee-attribution proof
 INTEGRATION.md        Adopting SponsorGuard in another Atlantic app
 SECURITY.md           Threat model, defences, and honest limits
-.github/workflows/    CI: forge build + forge test on every push
 evidence/             Proof-pack JSON evidence (secret scan passed)
 LICENSE               MIT
 foundry.toml          Solidity 0.8.24, EVM paris, optimizer 200 runs
