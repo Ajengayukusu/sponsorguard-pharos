@@ -333,8 +333,23 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
 - **A decline — SelectorNotAllowed:** tx
   `0xd356016ec2837bf241e708f1a2db3a92d0daec8d940362311b8cdfac39e6b90a`,
   status 0; declined by name, budgets and vault unchanged.
-- Full record with exact wei deltas: `evidence/live-guard.json` and
-  the live section of `SUBMISSION_PROOF.md`.
+- Three further live declines (14 Dec 2026), each previewed by name
+  through `checkPayment` first: **GasLimitTooHigh** at gasLimit
+  300,001, tx
+  `0x1fb44fbe75d67d9d2e47fbd3b6ae4bf86f52ac5b5c195c9dc7326de63c5cad10`;
+  **NonZeroValue** at 1 wei, tx
+  `0xe75c838069cf6735e246a1216265ebdfbf2b04d00870dfd19b3965597ca6d35f`;
+  **TargetNotAllowed**, tx
+  `0xb95f38dc660b10870f007231f2a9679b2aca409854a688071128745ab86db55b`.
+  All status 0, sponsor paid nothing, vault and budgets unchanged.
+  **FeeCapTooHigh** is proven by the `checkPayment` preview at
+  11 gwei; the node itself rejects such a broadcast
+  (`TX_SPONSOR_GASPRICE_TOO_HIGH`) because the registry cap and the
+  policy cap are both 10 gwei, so no receipt for it can exist under
+  this configuration.
+- Full record with exact wei deltas: `evidence/live-guard.json`,
+  `evidence/live-declines-step3.json`, and the live section of
+  `SUBMISSION_PROOF.md`.
 - The live status dashboard (`docs/`,
   https://ajengayukusu.github.io/sponsorguard-pharos/) reads the
   deployed guard's vault state live from the RPC and offers a

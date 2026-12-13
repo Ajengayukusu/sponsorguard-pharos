@@ -123,6 +123,37 @@ Post-run state read back: guard active (not paused), locked balance
 204.999849128 PROS, user budgets A 0.06 / B 0.058 / C 0 PROS. Full
 machine-readable record: `evidence/live-guard.json`.
 
+Additional live decline receipts (14 Dec 2026), each previewed through
+`checkPayment` first with the named decision matched, receipts re-read
+from the RPC, sender wallet A:
+
+4. **A decline — GasLimitTooHigh.** gasLimit 300,001, one unit above
+   the 300,000 policy cap. Tx
+   `0x1fb44fbe75d67d9d2e47fbd3b6ae4bf86f52ac5b5c195c9dc7326de63c5cad10`,
+   status `0x0`, block 34,575,009, gasUsed 32,745, no logs. A paid its
+   own fee; sponsor paid nothing; vault and budgets unchanged.
+5. **A decline — NonZeroValue.** Value of exactly 1 wei. Tx
+   `0xe75c838069cf6735e246a1216265ebdfbf2b04d00870dfd19b3965597ca6d35f`,
+   status `0x0`, block 34,575,076, gasUsed 27,284. Sender delta equals
+   its own fee only; the 1 wei was not transferred.
+6. **A decline — TargetNotAllowed.** Target outside the allowlist. Tx
+   `0xb95f38dc660b10870f007231f2a9679b2aca409854a688071128745ab86db55b`,
+   status `0x0`, block 34,575,091, gasUsed 27,255. Declined by name
+   before any other check; vault and budgets unchanged.
+7. **FeeCapTooHigh — proven by preview, receipt cannot exist here.**
+   `checkPayment` at maxFeePerGas 11 gwei returns the named
+   `FeeCapTooHigh` decision, but broadcasting is rejected by the node
+   itself (`TX_SPONSOR_GASPRICE_TOO_HIGH`) because the registry
+   gas-price cap for SponsorGuard is 10 gwei, the same value as the
+   guard policy cap. The node enforces the cap before `willPay` runs,
+   so no on-chain receipt for this decision can exist under this
+   configuration. No fee was paid and no nonce was consumed.
+
+Post-run state read back: locked balance unchanged at
+204.999849128 PROS, user budgets A 0.06 / B 0.058 / C 0 PROS, total
+sender fees for the three landed declines 0.000087284 PROS. Full
+machine-readable record: `evidence/live-declines-step3.json`.
+
 ## Control — successful sponsored transaction from B
 
 - Tx `0x1116cd05c24aa170aa3d5a3962cfe83492b349ae647432fff9cf37a4cb13e4ea`
