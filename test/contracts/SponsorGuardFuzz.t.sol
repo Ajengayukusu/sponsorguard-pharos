@@ -33,9 +33,7 @@ contract SponsorGuardFuzzTest is SponsorGuardTestBase {
 
     function testFuzz_gas_above_cap_always_declines(uint64 gasSeed) public {
         uint64 gasLimit = uint64(_bound(gasSeed, GAS_CAP + 1, type(uint64).max));
-        require(
-            _decision(_ctx(A, CHECKIN, gasLimit, FEE)) == SponsorGuard.Decision.GasLimitTooHigh, "gas cap reason"
-        );
+        require(_decision(_ctx(A, CHECKIN, gasLimit, FEE)) == SponsorGuard.Decision.GasLimitTooHigh, "gas cap reason");
         require(!_pay(A, _ctx(A, CHECKIN, gasLimit, FEE)), "declined");
         _eq(guard.userBudgetWei(A), BUDGET, "decline spends nothing");
     }
@@ -173,9 +171,7 @@ contract SponsorGuardFuzzTest is SponsorGuardTestBase {
         for (uint256 i = 0; i < calls; ++i) {
             require(_payOn(single, A, _run(A)), "within bucket ceiling");
         }
-        require(
-            _decisionOn(single, _run(A)) == SponsorGuard.Decision.GlobalBudgetExceeded, "bucket ceiling reason"
-        );
+        require(_decisionOn(single, _run(A)) == SponsorGuard.Decision.GlobalBudgetExceeded, "bucket ceiling reason");
         require(!_payOn(single, B, _run(B)), "shared bucket blocks every sender");
     }
 
@@ -305,9 +301,7 @@ contract SponsorGuardFuzzTest is SponsorGuardTestBase {
         uint256 feeCap = _bound(feeSeed, 1, 100 gwei);
         guard.setCaps(gasCap, feeCap);
         _setBudgets(A, CHECKIN, 10 ether, 10 ether);
-        require(
-            _decision(_ctx(A, CHECKIN, gasCap, feeCap)) == SponsorGuard.Decision.Approved, "at new caps approved"
-        );
+        require(_decision(_ctx(A, CHECKIN, gasCap, feeCap)) == SponsorGuard.Decision.Approved, "at new caps approved");
         require(
             _decision(_ctx(A, CHECKIN, gasCap + 1, feeCap)) == SponsorGuard.Decision.GasLimitTooHigh,
             "above new gas cap declined"

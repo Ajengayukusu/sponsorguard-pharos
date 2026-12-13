@@ -6,6 +6,31 @@
 Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 (Pharos Atlantic Testnet, chain ID 688689).
 
+[![tests](https://github.com/Ajengayukusu/sponsorguard-pharos/actions/workflows/test.yml/badge.svg)](https://github.com/Ajengayukusu/sponsorguard-pharos/actions/workflows/test.yml)
+
+## Judge quickstart (2 minutes, no wallet)
+
+1. **Live dashboard:** https://ajengayukusu.github.io/sponsorguard-pharos/
+   reads Atlantic directly. Try the Policy preview: pick a sender,
+   target, and function, and the deployed guard returns its named
+   decision read-only. Nothing is signed, nothing is spent.
+2. **Demo video (1:56):** https://youtu.be/W730F59MKLc
+3. **Proof:** [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) maps every
+   guide requirement to its receipt; `evidence/*.json` holds the
+   machine-readable record, including the live run through
+   SponsorGuard itself (B control approved with sender delta exactly
+   0 wei, two named declines).
+4. **Contracts, source-verified on Pharosscan:** SponsorGuard
+   [`0x42648e81cbf39dff7552a6a1e5c91212c13cd934`](https://atlantic.pharosscan.xyz/address/0x42648e81cbf39dff7552a6a1e5c91212c13cd934),
+   demo target GuardedCheckIn
+   [`0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`](https://atlantic.pharosscan.xyz/address/0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd).
+   Live since 12 Dec 2026 with an organizer-locked 205 PROS vault.
+5. **Reproduce:** `forge test` runs 160 tests (unit, fuzz, invariant,
+   adversarial). SponsorGuard line coverage 97.25%, function coverage
+   100% (`forge coverage`). Adopting it in another app:
+   [`INTEGRATION.md`](INTEGRATION.md). Threat model:
+   [`SECURITY.md`](SECURITY.md).
+
 > *The harbour signal room for sponsored gas.*
 > SponsorGuard is drawn like a nautical chart in the Pharos palette: a
 > pale blue chart-paper surface, deep ocean-blue ink, bright Pharos blue
@@ -133,6 +158,9 @@ docs/
                       policy preview (no wallet needed), and the
                       evidence ledger below
 SUBMISSION_PROOF.md   Boundaries, control, and fee-attribution proof
+INTEGRATION.md        Adopting SponsorGuard in another Atlantic app
+SECURITY.md           Threat model, defences, and honest limits
+.github/workflows/    CI: forge build + forge test on every push
 evidence/             Proof-pack JSON evidence (secret scan passed)
 LICENSE               MIT
 foundry.toml          Solidity 0.8.24, EVM paris, optimizer 200 runs
@@ -166,7 +194,9 @@ crossed, and nobody is approved while paused or without credit. The
 adversarial suite probes call smuggling, malformed calldata, identity
 spoofing, replay, overflow-shaped inputs, role escalation, grant
 abuse, bucket collisions, decision-reason priority, constructor
-abuse, and vault exit abuse. The deployed contract source is
+abuse, and vault exit abuse. Coverage (`forge coverage`): SponsorGuard 97.25% lines, 94.20%
+statements, 100% functions; GuardedCheckIn 100% across the board.
+The deployed contract source is
 unchanged by these suites; they test the exact code that passed the
 organizer's code review.
 

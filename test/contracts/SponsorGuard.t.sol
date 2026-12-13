@@ -164,7 +164,9 @@ contract SponsorGuardTest {
     function test_control_is_approved_and_reserves_from_both_budgets() public {
         require(_pay(B, _run(B)), "B control approved");
         _eq(guard.userBudgetWei(B), BUDGET - _reserve(), "user budget reserved");
-        _eq(guard.selectorBudgetWei(B, GuardedCheckIn.checkIn.selector), BUDGET - _reserve(), "selector budget reserved");
+        _eq(
+            guard.selectorBudgetWei(B, GuardedCheckIn.checkIn.selector), BUDGET - _reserve(), "selector budget reserved"
+        );
         _eq(guard.userTxCount(guard.epoch(), B), 1, "user tx count");
         _eq(guard.selectorTxCount(guard.epoch(), B, GuardedCheckIn.checkIn.selector), 1, "selector tx count");
     }
@@ -242,9 +244,20 @@ contract SponsorGuardTest {
     }
 
     function test_gas_cap_and_fee_cap_decline() public view {
-        require(_decision(_ctx(A, GuardedCheckIn.checkIn.selector, GAS_CAP + 1, FEE)) == SponsorGuard.Decision.GasLimitTooHigh, "gas cap");
-        require(_decision(_ctx(A, GuardedCheckIn.checkIn.selector, GAS, FEE_CAP + 1)) == SponsorGuard.Decision.FeeCapTooHigh, "fee cap");
-        require(_decision(_ctx(A, GuardedCheckIn.checkIn.selector, GAS_CAP, FEE_CAP)) == SponsorGuard.Decision.Approved, "at caps approved");
+        require(
+            _decision(_ctx(A, GuardedCheckIn.checkIn.selector, GAS_CAP + 1, FEE))
+                == SponsorGuard.Decision.GasLimitTooHigh,
+            "gas cap"
+        );
+        require(
+            _decision(_ctx(A, GuardedCheckIn.checkIn.selector, GAS, FEE_CAP + 1))
+                == SponsorGuard.Decision.FeeCapTooHigh,
+            "fee cap"
+        );
+        require(
+            _decision(_ctx(A, GuardedCheckIn.checkIn.selector, GAS_CAP, FEE_CAP)) == SponsorGuard.Decision.Approved,
+            "at caps approved"
+        );
     }
 
     // ---------------------------------------------------------------- boundaries

@@ -203,9 +203,7 @@ contract SponsorGuardInvariantTest is SponsorGuardTestBase, InvariantTargeting {
 
     function invariant_bucket_ceiling_never_crossed() public view {
         for (uint256 bucket = 0; bucket < 16; ++bucket) {
-            require(
-                guard.bucketSpentWei(guard.epoch(), bucket) <= BUCKET_CEILING, "bucket spend within ceiling"
-            );
+            require(guard.bucketSpentWei(guard.epoch(), bucket) <= BUCKET_CEILING, "bucket spend within ceiling");
         }
     }
 
