@@ -4,8 +4,8 @@ How another Atlantic application adopts SponsorGuard as its policy
 sponsor. SponsorGuard is the Track 1 deliverable of this repository:
 an original `ISponsor` implementation whose seven implemented layers
 are configured, not coded, per application. Note the reference
-deployment at the end of this document does not enable layers 5-6
-(quotas 0/0, bucket budget 0); set them above 0 to turn them on.
+reference deployment at the end of this document enables all seven
+layers (quotas 12/8, bucket budget 0.03 PROS since 19 Dec 2026).
 
 ## 1. Deploy your guard
 
@@ -52,7 +52,7 @@ guard.setVaultMaxGasPrice(capWei)   // owner wrapper
 Sizing rule used by the organizer for this entry: at a 10 gwei cap,
 the initial lock was 205 PROS; the registry water level scales with
 the cap. After the first sponsored fee, the recorded locked balance
-is 204.999849128 PROS. Max
+is 204.997226268 PROS after the 19 Dec 2026 campaign. Max
 cost of one sponsored call is `gasCap * feeCap` (here
 300,000 x 10 gwei = 0.003 PROS). Unpause last, after the lock:
 `setPaused(false)`.
@@ -106,11 +106,10 @@ vault, and the sender pays its own fee.
 SponsorGuard `0x42648e81cbf39dff7552a6a1e5c91212c13cd934` on Pharos
 Atlantic (chain 688689), source-verified, live since 12 Dec 2026.
 The organizer initially locked 205 PROS; the recorded current locked
-balance is 204.999849128 PROS after the B control fee. Live config
-honesty: epoch quotas are 0/0 and the bucket budget is 0, so layers
-5-6 are implemented and tested but not enabled live; `ping()` is
-allowlisted with selector budget 0, so it previews
-`SelectorBudgetInsufficient`; owner and operator are the same
+balance is 204.997226268 PROS after the 19 Dec 2026 campaign.
+Live config: epoch quotas user 12 and selector 8 at epoch 3, bucket
+budget 0.03 PROS across 16 buckets, all seven layers enabled;
+`ping()` selector budgets are granted to A and B; owner and operator are the same
 address in this deployment. Demo target GuardedCheckIn
 `0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`. Proof:
 [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md). Tests: `forge test`

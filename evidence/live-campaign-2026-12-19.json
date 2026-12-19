@@ -1,0 +1,588 @@
+{
+ "started": "2026-12-19",
+ "ownerTxs": [
+  {
+   "label": "advanceEpoch to clean epoch",
+   "hash": "0xd0f58f0d180a1d3a7bfa1d217f935d7cd3fe2cdda65b3df6a82c671e90f2f1b8",
+   "block": 35041290,
+   "gasUsed": 46884
+  },
+  {
+   "label": "setQuotas(12,8)",
+   "hash": "0x83c1500481d6b2d456d0aeb3cda61ed287d412de57331155346b0be1e69d96ce",
+   "block": 35041298,
+   "gasUsed": 69384
+  },
+  {
+   "label": "setBucketBudget(0.03)",
+   "hash": "0x63bd38a7890b326d8032a04d69a5d269be028b76099ecefbc1a823823370aa40",
+   "block": 35041305,
+   "gasUsed": 46927
+  },
+  {
+   "label": "topUpSelectorBudget ping A 0.02",
+   "hash": "0x05e6850a98da3c971387a6735323f3b27f739ba5a550dabf64e58a57abc5e76a",
+   "block": 35041314,
+   "gasUsed": 94687
+  },
+  {
+   "label": "topUpSelectorBudget ping B 0.02",
+   "hash": "0xdec0e67eaf92f596a66c467aaea79f98db6e6a01862190dd99007cc93b18c684",
+   "block": 35041323,
+   "gasUsed": 94687
+  },
+  {
+   "label": "advanceEpoch bucket epoch",
+   "hash": "0xe5d191952423f096216652b23edf60e77a9f6080fecf737bf323065fa745986b",
+   "block": 35041772,
+   "gasUsed": 29784
+  },
+  {
+   "label": "setBucketBudget(0.004)",
+   "hash": "0xd18b76060cd83c2e82609240677094207e7b421e69cdadd0e38f9e1a273649dd",
+   "block": 35041778,
+   "gasUsed": 29827
+  },
+  {
+   "label": "advanceEpoch reset epoch",
+   "hash": "0x87f3b9d4288bd53560f546427748ece1c03afe6808021bc5698205d329deef99",
+   "block": 35041830,
+   "gasUsed": 29784
+  },
+  {
+   "label": "setBucketBudget(0.03 restore)",
+   "hash": "0xc157928be969aca2000956d3f286eee91d179a59a36efff15a81f5af38811a46",
+   "block": 35041835,
+   "gasUsed": 29827
+  }
+ ],
+ "campaign": [
+  {
+   "label": "A checkIn approve 1/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0xd49bab18a27aabadeed5619da3ced472ee473af0e59d7e1b02073a75e1ab317e",
+   "block": 35041350,
+   "status": 1,
+   "gasUsed": 153121,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 2/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0xd369c20f3972973a659cc5247f9a6d441ef3658ed7816ce16c27653ddb775eb1",
+   "block": 35041363,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 3/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x12dffbc1c3c5c4836b818ccf69740c209db26873d9efd69f065970f95f6ae4b2",
+   "block": 35041378,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 4/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x9d09f833a73566f664db9e6d1e3a5fd54984ddd91f6a8fbd9f13b07249d2038c",
+   "block": 35041391,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 5/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x0c8b27881e8f4f9e1f875a2e3ab32f20ea615fca9709844aaf62205274c4fa4a",
+   "block": 35041405,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 6/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x08d92b13373d1cd2519fc4b1fd0be4e1d3fa1265911f005175cd45f7b145f044",
+   "block": 35041421,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 7/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x85dd6a92f38cfd656aacb5f063caf9af289ee19b51db28ab6b03b418f2e7e3d0",
+   "block": 35041432,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn approve 8/8",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x89315927d8e25df7823874802f489e247bca04f795ae9966de398f9c9ef3e180",
+   "block": 35041447,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A checkIn selector quota decline",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x2df8bf228c22560a951cf5323a155f50ffc06d1fcdba9184e1f179f1a4e2842d",
+   "block": 35041461,
+   "status": 0,
+   "gasUsed": 46601,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "SelectorTxQuotaExceeded",
+   "reserveWei": "0",
+   "senderDeltaWei": "-46601000000000",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A ping approve 1/4",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x2bd8310b463022436ad2c1ac37a3209be1a37a3893948c8ea96f1b576afb42af",
+   "block": 35041475,
+   "status": 1,
+   "gasUsed": 94674,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A ping approve 2/4",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0xcaa28f5060d83d53a089fb50e926d5d3d9442b81ae6c29a14970298a41bf923e",
+   "block": 35041489,
+   "status": 1,
+   "gasUsed": 77574,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A ping approve 3/4",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x64e452deb577380680752789e01cd40adbca75456c7a7b316c755959a284df8e",
+   "block": 35041500,
+   "status": 1,
+   "gasUsed": 77574,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A ping approve 4/4",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x33b7abff635d2c3e30e4f395335dffd1ab696291b8ab18bfeee9fa993e9951dc",
+   "block": 35041514,
+   "status": 1,
+   "gasUsed": 77574,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A ping user quota decline",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x96485bfe05fab4d61a512a2b012ce7e0c608bcd015bd11dd22c172d6211be29e",
+   "block": 35041527,
+   "status": 0,
+   "gasUsed": 41557,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "UserTxQuotaExceeded",
+   "reserveWei": "0",
+   "senderDeltaWei": "-41557000000000",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 1/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0xed86978b1efdb414e4e12fd37a30b9840238c0cd5470635004590257582a2d1c",
+   "block": 35041539,
+   "status": 1,
+   "gasUsed": 136021,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 2/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x6ddc10e5d5311b3644db5e6380f1469f259bfe3ac019a555199e1df4df7d9c1c",
+   "block": 35041553,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 3/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x5a7926d748aa2174938a6bf5a5daa9ea0f05b880832b762bdd4c3c067c51e9f8",
+   "block": 35041568,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 4/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x33edfb000f0cb8c837459999d7513f109bcd4b9c10745444deaad34ccfa5792c",
+   "block": 35041585,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 5/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x26aca47faec10a4e071c6357861805cd0ede2947f729a37720edaffdadcd3c92",
+   "block": 35041598,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 6/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0xe04761d3c413dd406054e080f79343c6f0493b2447b2ad09a3acc4adca2da978",
+   "block": 35041612,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 7/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x7602b6e6307dc9bb22b48caed2f7c131b3c5a5926de0de72b2cfb539e5a311b5",
+   "block": 35041626,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn approve 8/8",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x0e6baaf61caddf1ff9cdc1cc86c466cd343c7330cae1a94d34e9d2e366cc521a",
+   "block": 35041637,
+   "status": 1,
+   "gasUsed": 84721,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B checkIn selector quota decline",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x1f71c34cb02bb520741942802ff4374b70ea05652a8b3e8e33f875f0e2c9cbea",
+   "block": 35041651,
+   "status": 0,
+   "gasUsed": 46601,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "SelectorTxQuotaExceeded",
+   "reserveWei": "0",
+   "senderDeltaWei": "-46601000000000",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B ping approve 1/4",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x89cc90bb9b2d4fa21caa53e2f85c8b0070d438eb0cfb25765b4515a93c7595be",
+   "block": 35041665,
+   "status": 1,
+   "gasUsed": 94674,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B ping approve 2/4",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x03a3e0d971df361cf1b688ffe9911b572af402134ed6c88e617b342fa4fa34d0",
+   "block": 35041680,
+   "status": 1,
+   "gasUsed": 77574,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B ping approve 3/4",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0xa6461427b86d17f2078be130f328a959396685e9bab030e692c3638dd9508494",
+   "block": 35041694,
+   "status": 1,
+   "gasUsed": 77574,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B ping approve 4/4",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x704d5ce0b3159e6443724592e60ee51dcb2426dd6499e06da33dd9a67c49cfac",
+   "block": 35041710,
+   "status": 1,
+   "gasUsed": 77574,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B ping user quota decline",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0x809ae7513ca7ddbef38effcd8df2ea9db11d740c1a0b53a791a8ee0e7b948f9a",
+   "block": 35041726,
+   "status": 0,
+   "gasUsed": 41557,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "UserTxQuotaExceeded",
+   "reserveWei": "0",
+   "senderDeltaWei": "-41557000000000",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "C checkIn budget decline",
+   "sender": "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c",
+   "hash": "0xa8b0cb0e67538f5f69a32ae485fe040a3191661bfc569681b42b21086b21462d",
+   "block": 35041739,
+   "status": 0,
+   "gasUsed": 49319,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "UserBudgetInsufficient",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "-49319000000000",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A bucket approve 1/2",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x6072aaff80ce6dab54f4645b10c0a8d0c5436faf53a0bb09e6ca305d8c084662",
+   "block": 35041788,
+   "status": 1,
+   "gasUsed": 136033,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A bucket approve 2/2",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0x7e3df752c6870acbcdbac2b0a567250dae41350963ecfb9bf34f97ee0ab6a0ad",
+   "block": 35041803,
+   "status": 1,
+   "gasUsed": 84733,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A global bucket decline",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0xcac8ec9f4bac3aa1a13a96b7b0abf17d6f5865b9efc0933973e5959b393fdce3",
+   "block": 35041820,
+   "status": 0,
+   "gasUsed": 56832,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "GlobalBudgetExceeded",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "-56832000000000",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "A approve after epoch reset",
+   "sender": "0x7a93b182704CdB9475EBA6829f36026576a5b155",
+   "hash": "0xece65c0f29532b94c3895cb326a1408c34ea43d1fb8bfbc78f30970938c1794c",
+   "block": 35041846,
+   "status": 1,
+   "gasUsed": 136033,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  },
+  {
+   "label": "B approve after epoch reset",
+   "sender": "0x7f4cAAc131af05a3936C924742765622A45D8929",
+   "hash": "0xdb771ccb09df7aa858b1195ba84685d391037ae63d51d12b515e03544daba2aa",
+   "block": 35041857,
+   "status": 1,
+   "gasUsed": 136033,
+   "effectiveGasPriceWei": "1000000000",
+   "preview": "Approved",
+   "reserveWei": "2000000000000000",
+   "senderDeltaWei": "0",
+   "payer": "0x42648e81cbf39dff7552a6a1e5c91212c13cd934"
+  }
+ ],
+ "states": {
+  "before": {
+   "epoch": 0,
+   "userQuota": 0,
+   "selectorQuota": 0,
+   "bucketBudgetWei": "0",
+   "bucketCount": 16,
+   "paused": false,
+   "budgetsWei": {
+    "0x7a93b182704CdB9475EBA6829f36026576a5b155": "60000000000000000",
+    "0x7f4cAAc131af05a3936C924742765622A45D8929": "58000000000000000",
+    "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c": "0"
+   },
+   "lockedWei": "204999849128000000000"
+  },
+  "configured": {
+   "epoch": 1,
+   "userQuota": 12,
+   "selectorQuota": 8,
+   "bucketBudgetWei": "30000000000000000",
+   "bucketCount": 16,
+   "paused": false,
+   "budgetsWei": {
+    "0x7a93b182704CdB9475EBA6829f36026576a5b155": "60000000000000000",
+    "0x7f4cAAc131af05a3936C924742765622A45D8929": "58000000000000000",
+    "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c": "0"
+   },
+   "lockedWei": "204999849128000000000"
+  },
+  "afterQuotaEpoch": {
+   "epoch": 1,
+   "userQuota": 12,
+   "selectorQuota": 8,
+   "bucketBudgetWei": "30000000000000000",
+   "bucketCount": 16,
+   "paused": false,
+   "budgetsWei": {
+    "0x7a93b182704CdB9475EBA6829f36026576a5b155": "36000000000000000",
+    "0x7f4cAAc131af05a3936C924742765622A45D8929": "34000000000000000",
+    "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c": "0"
+   },
+   "lockedWei": "204997719100000000000"
+  },
+  "final": {
+   "epoch": 3,
+   "userQuota": 12,
+   "selectorQuota": 8,
+   "bucketBudgetWei": "30000000000000000",
+   "bucketCount": 16,
+   "paused": false,
+   "budgetsWei": {
+    "0x7a93b182704CdB9475EBA6829f36026576a5b155": "30000000000000000",
+    "0x7f4cAAc131af05a3936C924742765622A45D8929": "32000000000000000",
+    "0x6F64120A5CFB3845853A0911810c3E5Fb91eC27c": "0"
+   },
+   "lockedWei": "204997226268000000000"
+  }
+ },
+ "summary": {
+  "campaignSponsoredTxs": 34,
+  "approved": 28,
+  "declined": 6,
+  "distinctDeclineNamesInCampaign": [
+   "SelectorTxQuotaExceeded",
+   "UserTxQuotaExceeded",
+   "UserBudgetInsufficient",
+   "GlobalBudgetExceeded"
+  ],
+  "sponsorPaidWei": "2622860000000000",
+  "declineSenderFeesWei": "282467000000000",
+  "finalConfig": {
+   "epoch": 3,
+   "userTxQuotaPerEpoch": 12,
+   "selectorTxQuotaPerEpoch": 8,
+   "bucketBudgetWeiPerEpoch": "30000000000000000",
+   "bucketCount": 16,
+   "paused": false,
+   "userBudgetsWei": {
+    "A": "30000000000000000",
+    "B": "32000000000000000",
+    "C": "0"
+   },
+   "lockedWei": "204997226268000000000"
+  }
+ }
+}

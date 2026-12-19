@@ -21,9 +21,8 @@ Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 
 Scope, honestly: SponsorGuard is a policy contract plus a client library
 and dashboard. It is not a relayer or paymaster network at GasPass or
-Gasreef scale, and it has no relay backend. The live deployment also does
-not enable every implemented layer; see the live-configuration table
-below before judging what is active on-chain.
+Gasreef scale, and it has no relay backend. All seven layers are enabled in the live deployment since
+19 Dec 2026; see the live-configuration table below.
 
 ## Judge quickstart (2 minutes, no wallet)
 
@@ -36,15 +35,18 @@ below before judging what is active on-chain.
    guide requirement to its receipt; `evidence/*.json` holds the
    machine-readable record, including the live run through
    SponsorGuard itself (B control approved with sender delta exactly
-   0 wei, five landed named declines, and `FeeCapTooHigh` proven by
-   preview because the node rejects that broadcast).
+   0 wei, eleven landed named declines across eight distinct reasons,
+   a 34-transaction live campaign on 19 Dec 2026 (28 approved, 6
+   declined, in `evidence/live-campaign-2026-12-19.json`), and
+   `FeeCapTooHigh` proven by preview because the node rejects that
+   broadcast).
 4. **Contracts, source-verified on Pharosscan:** SponsorGuard
    [`0x42648e81cbf39dff7552a6a1e5c91212c13cd934`](https://atlantic.pharosscan.xyz/address/0x42648e81cbf39dff7552a6a1e5c91212c13cd934),
    demo target GuardedCheckIn
    [`0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`](https://atlantic.pharosscan.xyz/address/0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd).
    Live since 12 Dec 2026. The organizer initially locked 205 PROS;
-   after the B control fee the recorded locked balance is
-   204.999849128 PROS.
+   the recorded locked balance after the 19 Dec 2026 campaign is
+   204.997226268 PROS.
 5. **Reproduce:** `forge test` runs 160 tests (unit, fuzz, invariant,
    adversarial). SponsorGuard line coverage 97.25%, function coverage
    100% (`forge coverage`). Adopting it in another app:
@@ -88,12 +90,10 @@ them layers all of the defences at once. SponsorGuard does.
 ## What SponsorGuard adds
 
 `contracts/SponsorGuard.sol` implements the Atlantic `ISponsor` interface
-(`willPay`, selector `0x1e0cf379`) with seven implemented layers. In the
-code every layer can decline on its own, every decline has a named
-reason, and the read-only `checkPayment` preview returns that reason
-before anything is signed. Not all seven are enabled in the live
-deployment; the live-configuration table after this list says exactly
-which are:
+(`willPay`, selector `0x1e0cf379`) with seven layers, all enabled in the live deployment since
+19 Dec 2026. Every layer can decline on its own, every decline has a
+named reason, and the read-only `checkPayment` preview returns that
+reason before anything is signed:
 
 | # | Layer | Rule | Decline reason |
 |---|-------|------|----------------|
@@ -107,22 +107,21 @@ which are:
 
 ### Live deployment configuration (what is actually enabled)
 
-Read back from the deployed guard and recorded in
-[`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md). Layers 5 and 6 are
-implemented and tested but **not enabled** in this deployment, so this
-entry does not claim seven active layers live:
+Read back from the deployed guard on 19 Dec 2026 after the live
+campaign and recorded in [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md).
+All seven layers are enabled live:
 
 | Setting | Live value | Meaning |
 |---------|------------|---------|
 | Paused | `false` | Guard is active; layer 7 breaker is available, not tripped |
 | Gas cap / fee cap | 300,000 gas / 10 gwei | Layer 2 active; max reservation 0.003 PROS per call |
 | Allowlist | GuardedCheckIn with `checkIn(uint256)` and `ping()` | Layer 1 active |
-| User budgets | A 0.06 PROS, B 0.058 PROS, C 0 | Layer 3 active |
-| Selector budgets | `checkIn(uint256)` granted to A and B; `ping()` budget 0 | Layer 4 active for `checkIn`; `ping()` is allowlisted but previews `SelectorBudgetInsufficient` because its selector budget is 0 |
-| Epoch quotas (layer 5) | user 0, selector 0 | **Not enabled live** (0 disables the quota checks in the contract); implemented and tested only |
-| Bucketed global budget (layer 6) | 16 buckets, bucket budget 0 | **Not enabled live** (0 disables the bucket check); implemented and tested only |
+| User budgets | A 0.03 PROS, B 0.032 PROS, C 0 | Layer 3 active; balances after the 19 Dec campaign reservations |
+| Selector budgets | `checkIn(uint256)` and `ping()` granted to A and B | Layer 4 active for both selectors |
+| Epoch quotas (layer 5) | user 12, selector 8, epoch 3 | **Enabled live**; quota declines landed on-chain 19 Dec 2026 |
+| Bucketed global budget (layer 6) | 16 buckets, bucket budget 0.03 PROS per epoch | **Enabled live**; `GlobalBudgetExceeded` decline landed on-chain 19 Dec 2026 |
 | Owner / operator | Same address | Role separation exists in code but is **not** separated in this deployment |
-| Vault | Initially locked 205 PROS on 12 Dec 2026; recorded current locked balance 204.999849128 PROS after the B control fee | The 205 figure is the initial lock, not the current balance |
+| Vault | Initially locked 205 PROS on 12 Dec 2026; recorded locked balance 204.997226268 PROS after the 19 Dec campaign | The 205 figure is the initial lock, not the current balance |
 
 Plus the baseline rules every Atlantic policy must keep: the sender check
 (`ctx.sender == msg.sender`, so nobody can debit anyone else and
@@ -395,8 +394,17 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
   (`TX_SPONSOR_GASPRICE_TOO_HIGH`) because the registry cap and the
   policy cap are both 10 gwei, so no receipt for it can exist under
   this configuration.
+- **Live campaign (19 Dec 2026):** layers 5 and 6 enabled live
+  (quotas user 12 and selector 8, bucket budget 0.03 PROS across 16
+  buckets), then 34 sponsored transactions: 28 approved with sender
+  delta exactly 0 wei and 6 named declines including
+  `SelectorTxQuotaExceeded`, `UserTxQuotaExceeded`, and
+  `GlobalBudgetExceeded`, plus an approve after an epoch advance
+  proving the O(1) reset. Final state: epoch 3, budgets A 0.03 and
+  B 0.032 PROS, locked balance 204.997226268 PROS.
 - Full record with exact wei deltas: `evidence/live-guard.json`,
-  `evidence/live-declines-step3.json`, and the live section of
+  `evidence/live-declines-step3.json`,
+  `evidence/live-campaign-2026-12-19.json`, and the live section of
   `SUBMISSION_PROOF.md`.
 - The live status dashboard (`docs/`,
   https://ajengayukusu.github.io/sponsorguard-pharos/) reads the

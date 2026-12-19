@@ -36,30 +36,32 @@ Guide: https://gist.github.com/code-tsao/92d422995552b995c03150009f3c9249
 - **Status: live.** The organizer initially locked exactly 205 PROS
   in SponsorRegistry (`0x6971878D08a820dCd2ac83a879752788aDE4F6C5`)
   on 12 Dec 2026. That is the initial lock, not the current balance:
-  after the B control fee, the recorded locked balance is
-  204.999849128 PROS. The guard was unpaused the same night and
-  sponsored real transactions: one approved control, five landed
-  named declines, and `FeeCapTooHigh` proven by preview (the node
-  rejects that broadcast). Receipts are in the live section below,
-  in `evidence/live-guard.json`, and in
-  `evidence/live-declines-step3.json`.
+  the recorded locked balance after the 19 Dec 2026 campaign is
+  204.997226268 PROS. The guard sponsors real transactions: the
+  original approved control and five landed named declines, plus a
+  34-transaction live campaign on 19 Dec 2026 (28 approved with sender
+  delta exactly 0 wei, 6 named declines), and `FeeCapTooHigh` proven
+  by preview (the node rejects that broadcast). Receipts are in the
+  live section below, in `evidence/live-guard.json`, in
+  `evidence/live-declines-step3.json`, and in
+  `evidence/live-campaign-2026-12-19.json`.
 
 ## Live deployment configuration (honest scope)
 
-Layers 5 and 6 are implemented and tested but **not enabled** in the
-live deployment. This entry does not claim seven active layers live:
+All seven layers are enabled in the live deployment since
+19 Dec 2026, read back from the deployed guard after the campaign:
 
 | Setting | Live value | Meaning |
 |---------|------------|---------|
 | Paused | `false` | Guard active; layer 7 breaker available, not tripped |
 | Gas cap / fee cap | 300,000 gas / 10 gwei | Layer 2 active; max reservation 0.003 PROS per call |
 | Allowlist | GuardedCheckIn with `checkIn(uint256)` and `ping()` | Layer 1 active |
-| User budgets | A 0.06 PROS, B 0.058 PROS, C 0 | Layer 3 active |
-| Selector budgets | `checkIn(uint256)` granted to A and B; `ping()` budget 0 | Layer 4 active for `checkIn`; `ping()` is allowlisted but previews `SelectorBudgetInsufficient` because its selector budget is 0 |
-| Epoch quotas (layer 5) | user 0, selector 0 | **Not enabled live** (0 disables the quota checks); implemented and tested only |
-| Bucketed global budget (layer 6) | 16 buckets, bucket budget 0 | **Not enabled live** (0 disables the bucket check); implemented and tested only |
+| User budgets | A 0.03 PROS, B 0.032 PROS, C 0 | Layer 3 active; after campaign reservations |
+| Selector budgets | `checkIn(uint256)` and `ping()` granted to A and B | Layer 4 active for both selectors |
+| Epoch quotas (layer 5) | user 12, selector 8, epoch 3 | **Enabled live**, declines landed 19 Dec 2026 |
+| Bucketed global budget (layer 6) | 16 buckets, bucket budget 0.03 PROS per epoch | **Enabled live**, decline landed 19 Dec 2026 |
 | Owner / operator | Same address | Role separation exists in code but is **not** separated in this deployment |
-| Vault | Initially locked 205 PROS on 12 Dec 2026; recorded current locked balance 204.999849128 PROS | 205 is the initial lock, not the current balance |
+| Vault | Initially locked 205 PROS on 12 Dec 2026; recorded locked balance 204.997226268 PROS after the 19 Dec campaign | 205 is the initial lock, not the current balance |
 
 ## Boundary 1 — on-chain, approved then reverted (reservation kept)
 
@@ -244,3 +246,47 @@ No private keys are in this repository or in the evidence files. The
 tree was scanned for every wallet key used in this challenge before
 publishing, with zero hits. Testnet only; no other participant's
 wallet or sponsor was targeted.
+
+## Live campaign — 19 Dec 2026 (layers 5 and 6 enabled and proven)
+
+Owner configuration transactions enabled the epoch quotas and the
+bucketed global budget live, then wallets A, B, and C ran a
+34-transaction sponsored campaign through SponsorGuard. Every
+transaction was previewed with `checkPayment` first and the receipt
+matched the preview. Full machine-readable record with every hash,
+block, gas used, sender delta, and state snapshot:
+`evidence/live-campaign-2026-12-19.json`.
+
+- Configuration: epoch advanced to a clean epoch, quotas set to
+  user 12 and selector 8 per epoch, bucket budget set to 0.03 PROS
+  per bucket per epoch across 16 buckets, `ping()` selector budgets
+  topped up for A and B.
+- Quota epoch: A and B each landed 8 approved `checkIn` calls, a
+  `SelectorTxQuotaExceeded` decline, 4 approved `ping` calls, and a
+  `UserTxQuotaExceeded` decline. C landed a `UserBudgetInsufficient`
+  decline. That is 24 approvals and 5 declines in one epoch.
+- Bucket epoch: with the bucket budget temporarily set to 0.004 PROS,
+  A landed 2 approvals filling its bucket, then a
+  `GlobalBudgetExceeded` decline.
+- Reset: the epoch was advanced, the bucket budget restored to
+  0.03 PROS, and A and B each approved again, proving the O(1) epoch
+  reset live.
+- Totals: 34 sponsored transactions, 28 approved with sender delta
+  exactly 0 wei, 6 named declines where the sender paid only its own
+  fee (0.000282467 PROS in total). The vault paid 0.00262286 PROS of
+  sponsored fees during the campaign.
+- Final live state read back: epoch 3, quotas user 12 and selector 8,
+  bucket budget 0.03 PROS, bucketCount 16, paused false, user budgets
+  A 0.03, B 0.032, C 0 PROS, locked balance 204.997226268 PROS.
+- Key decline receipts: A selector quota
+  `0x2df8bf228c22560a951cf5323a155f50ffc06d1fcdba9184e1f179f1a4e2842d`,
+  A user quota
+  `0x96485bfe05fab4d61a512a2b012ce7e0c608bcd015bd11dd22c172d6211be29e`,
+  B selector quota
+  `0x1f71c34cb02bb520741942802ff4374b70ea05652a8b3e8e33f875f0e2c9cbea`,
+  B user quota
+  `0x809ae7513ca7ddbef38effcd8df2ea9db11d740c1a0b53a791a8ee0e7b948f9a`,
+  global bucket
+  `0xcac8ec9f4bac3aa1a13a96b7b0abf17d6f5865b9efc0933973e5959b393fdce3`,
+  approve after reset
+  `0xece65c0f29532b94c3895cb326a1408c34ea43d1fb8bfbc78f30970938c1794c`.
