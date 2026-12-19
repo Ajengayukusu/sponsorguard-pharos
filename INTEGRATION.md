@@ -3,7 +3,7 @@
 How another Atlantic application adopts SponsorGuard as its policy
 sponsor. SponsorGuard is the Track 1 deliverable of this repository:
 an original `ISponsor` implementation whose seven implemented layers
-are configured, not coded, per application. Note the reference
+are configured, not coded, per application. Note the
 reference deployment at the end of this document enables all seven
 layers (quotas 12/8, bucket budget 0.03 PROS since 19 Dec 2026).
 

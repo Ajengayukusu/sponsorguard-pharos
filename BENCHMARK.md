@@ -29,5 +29,5 @@ Reading: the reference sponsor proves the protocol; SponsorGuard layers the
 defences a real sponsorship pool needs so one hot function, one heavy user,
 or one inflated gas limit cannot drain it, and every decline is named before
 anything is signed. Honest scope: it is a policy contract with a client and
-dashboard, not a relayer network; all seven layers are enabled live
-(quotas and bucket budget set above 0) before they defend the live pool.
+dashboard, not a relayer network; all seven layers are enabled
+live and defend the live pool.
