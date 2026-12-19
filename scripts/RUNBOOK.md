@@ -1,15 +1,22 @@
 # SponsorGuard deployment runbook — Pharos Atlantic
 
-**Status: prepared, not executed.** Deployment happens only after the
-organizer's Track 1 funding decision (due Thu 17 Dec 2026). The funding
-request (400 PROS, 20 gwei cap) was sent 9 Dec 2026. Until the decision
-lands, everything in this runbook runs in dry-run mode only.
+**Status: executed 11-12 Dec 2026.** SponsorGuard is deployed at
+`0x42648e81cbf39dff7552a6a1e5c91212c13cd934` with GuardedCheckIn at
+`0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`. The executed parameters
+were a 10 gwei cap and an initial organizer lock of 205 PROS (not the
+400 PROS / 20 gwei figures from the original 9 Dec funding request,
+which are historical only). After the first sponsored fee the
+recorded locked balance is 204.999849128 PROS. Defaults in the
+scripts now match the executed live configuration. Live honesty:
+epoch quotas are 0/0 and the bucket budget is 0 (layers 5-6 not
+enabled live), `ping()` is allowlisted with selector budget 0, and
+owner and operator are the same address.
 
-## Gate
+## Gate (for any future redeployment)
 
 Do not broadcast anything until all three are true:
 
-1. The organizer has approved the Track 1 funding request by email.
+1. The organizer has approved funding for the redeployment.
 2. The deployer wallet holds the approved amount plus gas headroom
    (the runbook preflight warns when the balance is short).
 3. `FUNDING_APPROVED=1` is set for the runbook script, so the plan is
@@ -42,14 +49,14 @@ step, which is deliberate.
 | # | Step | How |
 |---|------|-----|
 | 1 | Deploy GuardedCheckIn | `forge create … --broadcast` (plan step 1) |
-| 2 | Deploy SponsorGuard(registry, operator, 300000, 20 gwei, 16 buckets) | `forge create … --broadcast` (plan step 2) |
+| 2 | Deploy SponsorGuard(registry, operator, 300000, 10 gwei, 16 buckets) | `forge create … --broadcast` (plan step 2) |
 | 3 | `allowTarget(GuardedCheckIn, true)` | `cast send` with plan calldata |
 | 4 | `allowSelector(GuardedCheckIn, checkIn(uint256), true)` | `cast send` |
 | 5 | `allowSelector(GuardedCheckIn, ping(), true)` | `cast send` |
 | 6 | `grantInitialUserBudget([A, B], 0.06 PROS)` | `cast send` |
-| 7 | `grantInitialSelectorBudget(A/B, checkIn, 0.06 PROS)` | `cast send` ×2 |
-| 8 | `setVaultMaxGasPrice(20 gwei)` | `cast send` — before locking; the cap sets the water level |
-| 9 | `fundAndLock()` with the approved amount (default 400 PROS) | `cast send --value` |
+| 7 | `grantInitialSelectorBudget(A/B, checkIn, 0.06 PROS)` | `cast send` ×2 (executed config grants no `ping()` selector budget, so `ping()` previews `SelectorBudgetInsufficient`) |
+| 8 | `setVaultMaxGasPrice(10 gwei)` | `cast send` — before locking; the cap sets the water level |
+| 9 | Vault lock, initial 205 PROS | Executed path: organizer locked via SponsorRegistry `lockFor(guard)`. Self-funded alternative: `fundAndLock()` with value (script default 205 PROS) |
 | 10 | `setPaused(false)` | `cast send` — always last |
 
 Record every transaction hash. Amounts and accounts are runbook
@@ -65,15 +72,19 @@ cast call <SponsorGuard> "paused()(bool)" --rpc-url https://atlantic.dplabs-inte
 cast call 0x6971878d08a820dCd2ac83a879752788aDE4F6C5 "lockedBalanceOf(address)(uint256)" <SponsorGuard> --rpc-url https://atlantic.dplabs-internal.com
 ```
 
-Expected: locked balance equals the locked amount, gas-price cap
-20 gwei, no pending exit, `paused` false. Then:
+Expected at execution: locked balance equals the initial lock
+(205 PROS), gas-price cap 10 gwei, no pending exit, `paused` false.
+After sponsored fees the locked balance falls by the fees paid
+(recorded 204.999849128 PROS after the B control). Then:
 
 - Verify both contracts' source on https://atlantic.pharosscan.xyz.
-- Run one sponsored check-in from wallet B through the guard and one
-  decline probe (wallet C), and add both hashes to the README evidence
-  table and to `SUBMISSION_PROOF.md`.
-- Update the dashboard: it currently shows the honest pre-deployment
-  state; point its SponsorGuard panel at the deployed address.
+  (Done for the executed deployment.)
+- Run one sponsored check-in from wallet B through the guard and
+  decline probes, and add the hashes to the README, the dashboard
+  evidence ledger, and `SUBMISSION_PROOF.md`. (Done: one approved
+  control, five landed named declines, FeeCapTooHigh by preview.)
+- Point the dashboard SponsorGuard panel at the deployed address.
+  (Done; it reads the guard and registry live.)
 
 ## Exit / refund path
 

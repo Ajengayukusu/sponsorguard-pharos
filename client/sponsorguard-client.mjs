@@ -41,7 +41,11 @@ export function encodeCheckPayment(ctx) {
 }
 
 export function decodeCheckPaymentResult(hex) {
+  if (typeof hex !== "string") throw new Error("checkPayment result is not a hex string");
   const h = hex.replace(/^0x/, "");
+  if (h.length < 192 || !/^[0-9a-fA-F]+$/.test(h)) {
+    throw new Error(`malformed checkPayment result: ${h.length} hex chars, expected at least 192`);
+  }
   const decision = BigInt("0x" + h.slice(0, 64));
   return {
     decision: decodeDecision(decision),
@@ -58,8 +62,15 @@ export async function previewDecision(rpcUrl, ctx, { guard = SPONSORGUARD, fetch
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call",
       params: [{ to: guard, data: encodeCheckPayment(ctx) }, "latest"] }),
   });
-  const json = await res.json();
+  if (!res.ok) throw new Error(`RPC HTTP ${res.status}${res.statusText ? " " + res.statusText : ""}`);
+  let json;
+  try {
+    json = await res.json();
+  } catch {
+    throw new Error("RPC returned a non-JSON response");
+  }
   if (json.error) throw new Error(`eth_call failed: ${JSON.stringify(json.error)}`);
+  if (typeof json.result !== "string") throw new Error("RPC response has no eth_call result");
   return decodeCheckPaymentResult(json.result);
 }
 

@@ -6,6 +6,25 @@
 Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
 (Pharos Atlantic Testnet, chain ID 688689).
 
+## 60-second verify (no wallet, nothing signed)
+
+1. **Dashboard trial:** open
+   https://ajengayukusu.github.io/sponsorguard-pharos/ and tap the three
+   reviewer-trial buttons. Each one asks the deployed guard's read-only
+   `checkPayment` and shows the named decision: B `Approved`, C
+   `UserBudgetInsufficient`, A `SelectorNotAllowed`.
+2. **Contract tests:** `forge test` (160 tests: 23 unit, 31 fuzz,
+   105 adversarial, 1 invariant campaign checking 12 invariants).
+3. **Client preview:** `node examples/second-app/checkin-bot.mjs`
+   previews wallets A, B, and C against the deployed guard read-only
+   (expected: A `Approved`, B `Approved`, C `UserBudgetInsufficient`).
+
+Scope, honestly: SponsorGuard is a policy contract plus a client library
+and dashboard. It is not a relayer or paymaster network at GasPass or
+Gasreef scale, and it has no relay backend. The live deployment also does
+not enable every implemented layer; see the live-configuration table
+below before judging what is active on-chain.
+
 ## Judge quickstart (2 minutes, no wallet)
 
 1. **Live dashboard:** https://ajengayukusu.github.io/sponsorguard-pharos/
@@ -17,19 +36,22 @@ Track 1 submission for the *Build Gasless on Pharos* Developer Challenge
    guide requirement to its receipt; `evidence/*.json` holds the
    machine-readable record, including the live run through
    SponsorGuard itself (B control approved with sender delta exactly
-   0 wei, two named declines).
+   0 wei, five landed named declines, and `FeeCapTooHigh` proven by
+   preview because the node rejects that broadcast).
 4. **Contracts, source-verified on Pharosscan:** SponsorGuard
    [`0x42648e81cbf39dff7552a6a1e5c91212c13cd934`](https://atlantic.pharosscan.xyz/address/0x42648e81cbf39dff7552a6a1e5c91212c13cd934),
    demo target GuardedCheckIn
    [`0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`](https://atlantic.pharosscan.xyz/address/0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd).
-   Live since 12 Dec 2026 with an organizer-locked 205 PROS vault.
+   Live since 12 Dec 2026. The organizer initially locked 205 PROS;
+   after the B control fee the recorded locked balance is
+   204.999849128 PROS.
 5. **Reproduce:** `forge test` runs 160 tests (unit, fuzz, invariant,
    adversarial). SponsorGuard line coverage 97.25%, function coverage
    100% (`forge coverage`). Adopting it in another app:
    [`INTEGRATION.md`](INTEGRATION.md) with the zero-dependency
    [`client/`](client/) library and a second example app in
    [`examples/second-app/`](examples/second-app/). Threat model:
-   [`SECURITY.md`](SECURITY.md). Measured comparison against the reference
+   [`SECURITY.md`](SECURITY.md). Comparison against the reference
    sponsors: [`BENCHMARK.md`](BENCHMARK.md).
 
 > *The harbour signal room for sponsored gas.*
@@ -66,10 +88,12 @@ them layers all of the defences at once. SponsorGuard does.
 ## What SponsorGuard adds
 
 `contracts/SponsorGuard.sol` implements the Atlantic `ISponsor` interface
-(`willPay`, selector `0x1e0cf379`) with seven independent layers. Every
-layer can decline on its own, every decline has a named reason, and the
-read-only `checkPayment` preview returns that reason before anything is
-signed:
+(`willPay`, selector `0x1e0cf379`) with seven implemented layers. In the
+code every layer can decline on its own, every decline has a named
+reason, and the read-only `checkPayment` preview returns that reason
+before anything is signed. Not all seven are enabled in the live
+deployment; the live-configuration table after this list says exactly
+which are:
 
 | # | Layer | Rule | Decline reason |
 |---|-------|------|----------------|
@@ -80,6 +104,25 @@ signed:
 | 5 | Epoch quotas | Per-user and per-selector transaction counts per epoch | `UserTxQuotaExceeded`, `SelectorTxQuotaExceeded` |
 | 6 | Bucketed global budget | Per-epoch spend ceiling per sender bucket (aggregate ceiling = bucket budget × bucket count) | `GlobalBudgetExceeded` |
 | 7 | Circuit breaker | Operator can pause instantly; only the owner can resume | `Paused` |
+
+### Live deployment configuration (what is actually enabled)
+
+Read back from the deployed guard and recorded in
+[`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md). Layers 5 and 6 are
+implemented and tested but **not enabled** in this deployment, so this
+entry does not claim seven active layers live:
+
+| Setting | Live value | Meaning |
+|---------|------------|---------|
+| Paused | `false` | Guard is active; layer 7 breaker is available, not tripped |
+| Gas cap / fee cap | 300,000 gas / 10 gwei | Layer 2 active; max reservation 0.003 PROS per call |
+| Allowlist | GuardedCheckIn with `checkIn(uint256)` and `ping()` | Layer 1 active |
+| User budgets | A 0.06 PROS, B 0.058 PROS, C 0 | Layer 3 active |
+| Selector budgets | `checkIn(uint256)` granted to A and B; `ping()` budget 0 | Layer 4 active for `checkIn`; `ping()` is allowlisted but previews `SelectorBudgetInsufficient` because its selector budget is 0 |
+| Epoch quotas (layer 5) | user 0, selector 0 | **Not enabled live** (0 disables the quota checks in the contract); implemented and tested only |
+| Bucketed global budget (layer 6) | 16 buckets, bucket budget 0 | **Not enabled live** (0 disables the bucket check); implemented and tested only |
+| Owner / operator | Same address | Role separation exists in code but is **not** separated in this deployment |
+| Vault | Initially locked 205 PROS on 12 Dec 2026; recorded current locked balance 204.999849128 PROS after the B control fee | The 205 figure is the initial lock, not the current balance |
 
 Plus the baseline rules every Atlantic policy must keep: the sender check
 (`ctx.sender == msg.sender`, so nobody can debit anyone else and
@@ -115,7 +158,8 @@ boundary.
 
 ```text
  user wallet ──signs 0x53──▶ Atlantic node ──willPay(ctx)──▶ SponsorGuard
-                                                              │ layers 1-7
+                                                              │ implemented layers
+                                                              │ (live config above)
                                                               ▼
                                         SponsorRegistry ◀── lockFor / caps / exit
                                                               │
@@ -160,7 +204,7 @@ docs/
                       evidence ledger below
 SUBMISSION_PROOF.md   Boundaries, control, and fee-attribution proof
 INTEGRATION.md        Adopting SponsorGuard in another Atlantic app
-BENCHMARK.md          Measured comparison vs the reference sponsors
+BENCHMARK.md          Comparison vs the reference sponsors
 client/               Zero-dependency JS client (preview, decoder, 0x53 builder)
 examples/second-app/  Independent consumer app built on the client
 SECURITY.md           Threat model, defences, and honest limits
@@ -291,8 +335,10 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
 - **Source + proof files:** this repository is the source.
   [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) maps every guide
   requirement to its receipt, and `evidence/*.json` holds the starter
-  kit proof-pack output (status `PROOF_PACK_READY`, 5 confirmed
-  transactions, secret scan passed). **No private keys** are in this
+  kit proof-pack output for the kata exercises (status
+  `PROOF_PACK_READY`, 5 confirmed transactions, secret scan passed)
+  plus this team's own live-run records (`live-guard.json`,
+  `live-declines-step3.json`), which are not proof-pack output. **No private keys** are in this
   repository or in the proof files; the tree was scanned for every
   wallet key used in this challenge before publishing, with zero hits.
 
@@ -315,8 +361,10 @@ forge create contracts/SponsorGuard.sol:SponsorGuard \
   (set tx
   `0xd21bcc864ed601700b62e899c02926e57377e95902a9c76512a2d6892532149e`).
   Max cost per sponsored call: 300,000 × 10 gwei = 0.003 PROS.
-- The organizer locked exactly **205 PROS** in SponsorRegistry on
-  12 Dec 2026 at the 10 gwei cap. The guard was unpaused the same
+- The organizer initially locked exactly **205 PROS** in
+  SponsorRegistry on 12 Dec 2026 at the 10 gwei cap. That is the
+  initial lock; after the B control fee below, the recorded locked
+  balance is **204.999849128 PROS**. The guard was unpaused the same
   night (tx
   `0x5d35806e88403f44cea43246a9683da1383cff36f90b3b37cb0667964d9a90c0`)
   and is **live**.

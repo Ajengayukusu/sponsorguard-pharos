@@ -27,11 +27,11 @@
  *   PHAROS_RPC_URL        default https://atlantic.dplabs-internal.com
  *   OPERATOR_ADDRESS      default: the deployer address
  *   DEPLOYER_ADDRESS      dry-run balance/nonce read (no key needed)
- *   LOCK_AMOUNT_PROS      default 400 (the approved Track 1 funding amount)
+ *   LOCK_AMOUNT_PROS      default 205 (executed initial organizer lock)
  *   GRANT_USER_PROS       default 0.06  (10 max-cost calls per user)
  *   GRANT_SELECTOR_PROS   default 0.06
  *   GAS_CAP               default 300000
- *   FEE_CAP_GWEI          default 20
+ *   FEE_CAP_GWEI          default 10 (executed live configuration)
  *   BUCKET_COUNT          default 16
  *   GRANT_ACCOUNTS        default: the cohort A and B wallets
  */
@@ -46,9 +46,9 @@ const BROADCAST = process.env.BROADCAST === "1";
 const FUNDING_APPROVED = process.env.FUNDING_APPROVED === "1";
 
 const GAS_CAP = BigInt(process.env.GAS_CAP || "300000");
-const FEE_CAP_WEI = BigInt(process.env.FEE_CAP_GWEI || "20") * 1_000_000_000n;
+const FEE_CAP_WEI = BigInt(process.env.FEE_CAP_GWEI || "10") * 1_000_000_000n;
 const BUCKETS = BigInt(process.env.BUCKET_COUNT || "16");
-const LOCK_WEI = BigInt(Math.round(Number(process.env.LOCK_AMOUNT_PROS || "400") * 1e6)) * 10n ** 12n;
+const LOCK_WEI = BigInt(Math.round(Number(process.env.LOCK_AMOUNT_PROS || "205") * 1e6)) * 10n ** 12n;
 const GRANT_USER_WEI = BigInt(Math.round(Number(process.env.GRANT_USER_PROS || "0.06") * 1e6)) * 10n ** 12n;
 const GRANT_SELECTOR_WEI = BigInt(Math.round(Number(process.env.GRANT_SELECTOR_PROS || "0.06") * 1e6)) * 10n ** 12n;
 const GRANT_ACCOUNTS = (process.env.GRANT_ACCOUNTS ||
@@ -95,7 +95,7 @@ function artifact(name, file) {
 async function main() {
   console.log(`Mode: ${BROADCAST ? "BROADCAST" : "DRY RUN (read-only, nothing will be sent)"}`);
   if (BROADCAST && !FUNDING_APPROVED) {
-    console.error("Refusing to broadcast: FUNDING_APPROVED=1 is not set. Deployment waits for the organizer's Track 1 funding decision.");
+    console.error("Refusing to broadcast: FUNDING_APPROVED=1 is not set. See the gate in scripts/RUNBOOK.md.");
     process.exit(1);
   }
 
@@ -164,7 +164,7 @@ async function main() {
 
   if (!BROADCAST) {
     console.log("\nDry run complete. No transaction was signed or broadcast.");
-    console.log("Funding gate: execution unlocks only with FUNDING_APPROVED=1 after the organizer decision. See scripts/RUNBOOK.md.");
+    console.log("Funding gate: execution unlocks only with FUNDING_APPROVED=1. See scripts/RUNBOOK.md.");
     return;
   }
 

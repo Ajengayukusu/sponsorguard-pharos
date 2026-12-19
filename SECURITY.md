@@ -54,7 +54,13 @@ values.
   other participants' accounts.
 - The owner is trusted to configure allowlists, budgets, quotas,
   and epoch advances honestly; the operator can pause but cannot
-  resume or move funds.
+  resume or move funds. In the live deployment owner and operator
+  are the same address, so that separation is not in force live.
+- Live configuration limit: epoch quotas are 0/0 and the bucket
+  budget is 0 in the deployed guard, so layers 5-6 (burst quotas and
+  the bucketed global ceiling) are implemented and tested but not
+  enabled live. The live pool is defended by layers 1-4 and the
+  circuit breaker.
 - Unused reservation headroom is a policy cost, not a protocol
   refund; layer 2 caps bound that cost per call.
 - This is challenge code that passed the organizer's code review.

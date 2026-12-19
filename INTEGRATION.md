@@ -2,8 +2,10 @@
 
 How another Atlantic application adopts SponsorGuard as its policy
 sponsor. SponsorGuard is the Track 1 deliverable of this repository:
-an original `ISponsor` implementation whose seven layers are
-configured, not coded, per application.
+an original `ISponsor` implementation whose seven implemented layers
+are configured, not coded, per application. Note the reference
+deployment at the end of this document does not enable layers 5-6
+(quotas 0/0, bucket budget 0); set them above 0 to turn them on.
 
 ## 1. Deploy your guard
 
@@ -48,7 +50,9 @@ guard.setVaultMaxGasPrice(capWei)   // owner wrapper
 ```
 
 Sizing rule used by the organizer for this entry: at a 10 gwei cap,
-lock 205 PROS; the registry water level scales with the cap. Max
+the initial lock was 205 PROS; the registry water level scales with
+the cap. After the first sponsored fee, the recorded locked balance
+is 204.999849128 PROS. Max
 cost of one sponsored call is `gasCap * feeCap` (here
 300,000 x 10 gwei = 0.003 PROS). Unpause last, after the lock:
 `setPaused(false)`.
@@ -62,11 +66,11 @@ plus the reservation that would be charged:
 (Decision d, uint256 reserve, uint256 budgetLeft) = guard.checkPayment(ctx);
 ```
 
-Decision values: `Approved`, `Paused`, `WrongChain`, `SenderMismatch`,
-`NotSingleCall`, `NonZeroValue`, `TargetNotAllowed`,
-`SelectorNotAllowed`, `GasLimitTooHigh`, `FeeCapTooHigh`,
+Decision values, in contract enum order: `Approved`, `Paused`,
+`WrongChain`, `SenderMismatch`, `NotSingleCall`, `TargetNotAllowed`,
+`NonZeroValue`, `SelectorNotAllowed`, `GasLimitTooHigh`,
+`FeeCapTooHigh`, `UserTxQuotaExceeded`, `SelectorTxQuotaExceeded`,
 `UserBudgetInsufficient`, `SelectorBudgetInsufficient`,
-`UserTxQuotaExceeded`, `SelectorTxQuotaExceeded`,
 `GlobalBudgetExceeded`. A client can show the exact decline reason
 before the user signs anything. The live dashboard in `docs/`
 demonstrates this against the deployed guard.
@@ -90,15 +94,24 @@ vault, and the sender pays its own fee.
 - Trip the circuit breaker with `setPaused(true)` (operator or
   owner). Only the owner resumes.
 - Monitor with `vaultStatus()`, the public budget mappings, and the
-  `SponsorshipApproved` / decline events.
+  `SponsorshipApproved` and administrative events. Declines emit no
+  event by design (the guard returns `false`); observe them through
+  the `checkPayment` preview before signing and through the declined
+  transaction receipts afterwards.
 - Exit through the owner wrappers: `requestVaultExit()`, wait the
   registry delay, then `claimVaultExit()`.
 
 ## Reference deployment
 
 SponsorGuard `0x42648e81cbf39dff7552a6a1e5c91212c13cd934` on Pharos
-Atlantic (chain 688689), source-verified, live since 12 Dec 2026
-with an organizer-locked 205 PROS vault. Demo target GuardedCheckIn
+Atlantic (chain 688689), source-verified, live since 12 Dec 2026.
+The organizer initially locked 205 PROS; the recorded current locked
+balance is 204.999849128 PROS after the B control fee. Live config
+honesty: epoch quotas are 0/0 and the bucket budget is 0, so layers
+5-6 are implemented and tested but not enabled live; `ping()` is
+allowlisted with selector budget 0, so it previews
+`SelectorBudgetInsufficient`; owner and operator are the same
+address in this deployment. Demo target GuardedCheckIn
 `0xd8352b9ee0622bd13e1bee8c2e137a02d1f09fdd`. Proof:
 [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md). Tests: `forge test`
 (160 passing; SponsorGuard line coverage 97.25%, function coverage

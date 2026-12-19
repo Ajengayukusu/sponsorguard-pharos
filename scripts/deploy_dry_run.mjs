@@ -15,7 +15,7 @@
  *   PHAROS_RPC_URL     default https://atlantic.dplabs-internal.com
  *   REGISTRY_ADDRESS   default the Atlantic SponsorRegistry
  *   GAS_CAP            default 300000
- *   FEE_CAP_GWEI       default 20
+ *   FEE_CAP_GWEI       default 10 (executed live configuration)
  *   BUCKET_COUNT       default 16
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -26,7 +26,7 @@ const RPC = process.env.PHAROS_RPC_URL || "https://atlantic.dplabs-internal.com"
 const REGISTRY = process.env.REGISTRY_ADDRESS || "0x6971878d08a820dCd2ac83a879752788aDE4F6C5";
 const OPERATOR = process.env.OPERATOR_ADDRESS || "0x0000000000000000000000000000000000000001";
 const GAS_CAP = BigInt(process.env.GAS_CAP || "300000");
-const FEE_CAP_WEI = BigInt(process.env.FEE_CAP_GWEI || "20") * 1_000_000_000n;
+const FEE_CAP_WEI = BigInt(process.env.FEE_CAP_GWEI || "10") * 1_000_000_000n;
 const BUCKETS = BigInt(process.env.BUCKET_COUNT || "16");
 const EXPECTED_CHAIN_ID = 688689;
 
@@ -81,7 +81,7 @@ async function main() {
   console.log(`Operator (arg):   ${OPERATOR}${process.env.OPERATOR_ADDRESS ? "" : "  <-- PLACEHOLDER, set OPERATOR_ADDRESS"}`);
   console.log(`Constructor:      gasCap=${GAS_CAP} feeCap=${FEE_CAP_WEI} wei buckets=${BUCKETS}`);
   console.log(`Deploy gas est.:  ${BigInt(gas)} gas at ${BigInt(gasPrice)} wei = ${costWei} wei`);
-  console.log("Broadcast:        NONE (dry run). Deploy with the commands in README.md once funding is approved.");
+  console.log("Broadcast:        NONE (dry run). Deployment procedure: scripts/RUNBOOK.md.");
 }
 
 main().catch((err) => {

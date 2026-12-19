@@ -38,9 +38,29 @@ test("previewDecision posts eth_call and decodes", async () => {
   const fetchImpl = async (url, opts) => {
     const body = JSON.parse(opts.body);
     assert.equal(body.method, "eth_call");
-    return { json: async () => ({ result: "0x" + word(12) + word(600000000000000) + word(0) }) };
+    return { ok: true, status: 200, json: async () => ({ result: "0x" + word(12) + word(600000000000000) + word(0) }) };
   };
   const r = await previewDecision("https://example.invalid", ctx, { fetchImpl });
   assert.equal(r.decision, "UserBudgetInsufficient");
   assert.equal(r.approved, false);
+});
+
+test("previewDecision throws on HTTP error instead of decoding garbage", async () => {
+  const fetchImpl = async () => ({ ok: false, status: 502, statusText: "Bad Gateway",
+    json: async () => { throw new Error("not json"); } });
+  await assert.rejects(() => previewDecision("https://example.invalid", ctx, { fetchImpl }),
+    /RPC HTTP 502/);
+});
+test("previewDecision throws on RPC error and on missing result", async () => {
+  const rpcError = async () => ({ ok: true, status: 200,
+    json: async () => ({ error: { code: -32000, message: "boom" } }) });
+  await assert.rejects(() => previewDecision("https://example.invalid", ctx, { fetchImpl: rpcError }),
+    /eth_call failed/);
+  const noResult = async () => ({ ok: true, status: 200, json: async () => ({}) });
+  await assert.rejects(() => previewDecision("https://example.invalid", ctx, { fetchImpl: noResult }),
+    /no eth_call result/);
+});
+test("result decoder rejects malformed hex", () => {
+  assert.throws(() => decodeCheckPaymentResult("0x1234"), /malformed/);
+  assert.throws(() => decodeCheckPaymentResult(undefined), /not a hex string/);
 });
